@@ -108,7 +108,7 @@ file. The build fails when a product in `VISIBLE_PRODUCTS` has no project file.
 
 1. Create the project under `landings/<name>/` with its own Astro config, `package.json`,
    lockfile, `mise.toml` and Dockerfiles.
-2. Add `<name>` to `landings` in [`ci/cue/landings.cue`](../ci/cue/landings.cue).
+2. Add `<name>` to `_landings` in [`ci/cue/landings.cue`](../ci/cue/landings.cue).
 3. Run `mise run ci:gen` from the repository root and commit the regenerated workflows.
 
 The `test` and `docker-build` workflows then run one more job for the new landing. They expect

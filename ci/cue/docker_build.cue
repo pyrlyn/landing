@@ -1,7 +1,9 @@
 // .github/workflows/docker-build.yml is generated from this file with `mise run ci:gen`; never edit the YAML by hand.
 package ci
 
-import "cue.dev/x/githubactions"
+import (
+	shared "github.com/pyrlyn/ci/steps"
+)
 
 _dockerDir: "landings/${{ matrix.landing }}"
 _cacheScopes: {
@@ -9,7 +11,7 @@ _cacheScopes: {
 	static: "landing-static-${{ matrix.landing }}"
 }
 
-workflows: "docker-build": githubactions.#Workflow & {
+workflows: "docker-build": {
 	name: "docker-build"
 	// Build-check each landing's images. test.yml calls this after the tests. Images are not pushed.
 	// Each landing is its own Astro project and is built independently; the Astro build needs no secret.
@@ -27,13 +29,13 @@ workflows: "docker-build": githubactions.#Workflow & {
 		}
 		name:              "docker (${{ matrix.landing }})"
 		"runs-on":         "ubuntu-latest"
-		"timeout-minutes": timeouts.docker
+		"timeout-minutes": _timeouts.docker
 		steps: [
-			commonSteps.checkout,
-			{uses: actions.setupBuildx.ref},
+			_commonSteps.checkout,
+			{uses: pins.setupBuildx.ref},
 			{
 				name: "Build the PaaS image"
-				uses: actions.buildPush.ref
+				uses: pins.buildPush.ref
 				with: {
 					context:      _dockerDir
 					file:         "\(_dockerDir)/Dockerfile"
@@ -42,7 +44,7 @@ workflows: "docker-build": githubactions.#Workflow & {
 					"cache-to":   "type=gha,mode=max,scope=\(_cacheScopes.paas)"
 				}
 			},
-			{uses: actions.mise.ref, with: {version: "2026.12.10", "working_directory": _dockerDir}},
+			{uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": _dockerDir}},
 			{
 				name:                "Build the static site"
 				"working-directory": _dockerDir
@@ -50,7 +52,7 @@ workflows: "docker-build": githubactions.#Workflow & {
 			},
 			{
 				name: "Build the static image"
-				uses: actions.buildPush.ref
+				uses: pins.buildPush.ref
 				with: {
 					context:          "\(_dockerDir)/build/site"
 					file:             "\(_dockerDir)/docker/static/Dockerfile"

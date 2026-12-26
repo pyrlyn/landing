@@ -7,9 +7,9 @@ cue = "0.18.0"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
 
 # CI config (ci/cue). The workflows in .github/workflows are generated from CUE.
 [tasks."ci:gen"]
-description = "Vet ci/cue and regenerate the generated workflows in .github/workflows"
-run = "bash scripts/ci/cue-ci.sh gen"
+description = "Regenerate the workflows in .github/workflows"
+run = "bash ci/cue/gen.sh"
 
 [tasks."ci:check"]
-description = "Vet ci/cue, regenerate the workflows and fail when one differs from the committed file"
-run = "bash scripts/ci/cue-ci.sh check && bash scripts/ci/cue-ci.test.sh"
+description = "Fail when a workflow differs from ci/cue"
+run = "bash ci/cue/gen.sh check"

@@ -2,40 +2,39 @@
 //
 // Order: the workflow check and the type checks, then the tests, then the Docker images. A failed job stops the rest.
 // A pull request starts CI once, when it is opened or marked ready for review; drafts and later pushes start nothing.
-// Comment `/ci` or `run ci` on the pull request to run it for the last commit (ci_command.cue). GitHub does not count
+// Comment `/ci` or `run ci` on the pull request to run it for the last commit (ci-command.cue). GitHub does not count
 // such a run on the pull request, so `manual-result` copies its result to the commit.
 package ci
 
-import "cue.dev/x/githubactions"
+import (
+	"github.com/pyrlyn/ci/pipeline"
+	shared "github.com/pyrlyn/ci/steps"
+)
 
-workflows: test: githubactions.#Workflow & {
+workflows: test: {
 	name: "test"
 	// Type-check, unit tests, build and output checks for each landing, on push to main and on pull requests.
 	// Node and pnpm come from each landing's mise.toml; no secrets are needed, so this runs on forks.
 	on: {
 		push: branches:      ["main"]
-		pull_request: types: ["opened", "reopened", "ready_for_review"]
+		pull_request: types: pipeline.#PullRequestTypes
 		workflow_dispatch: {}
 	}
 	permissions: contents: "read"
-	// A pull request and the manual runs on its branch share a group, so a new run replaces the old one.
-	concurrency: {
-		group:                "test-${{ github.event_name == 'push' && github.ref || github.event.pull_request.head.label || format('{0}:{1}', github.repository_owner, github.ref_name) }}"
-		"cancel-in-progress": true
-	}
+	concurrency: pipeline.#Concurrency & {#prefix: "test", #push: "ref"}
 	jobs: {
 		// The committed workflows must be what ci/cue generates.
 		config: {
 			name:              "config / cue"
-			if:                notDraft
+			if:                pipeline.#NotDraft
 			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": timeouts.config
-			permissions:       {contents: "read", actions: "write"}
+			"timeout-minutes": _timeouts.config
+			permissions:       pipeline.#StopPermissions
 			steps: [
-				commonSteps.checkout,
-				commonSteps.mise,
-				configStep,
-				shared.stopRun,
+				_commonSteps.checkout,
+				_commonSteps.mise,
+				_configStep,
+				pipeline.#StopRun,
 			]
 		}
 		typecheck: {
@@ -44,16 +43,16 @@ workflows: test: githubactions.#Workflow & {
 				matrix: landing: _landingNames
 			}
 			name:              "typecheck (${{ matrix.landing }})"
-			if:                notDraft
+			if:                pipeline.#NotDraft
 			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": timeouts.typecheck
-			permissions:       {contents: "read", actions: "write"}
+			"timeout-minutes": _timeouts.typecheck
+			permissions:       pipeline.#StopPermissions
 			defaults: run: "working-directory": "landings/${{ matrix.landing }}"
 			steps: [
-				commonSteps.checkout,
-				{uses: actions.mise.ref, with: {version: "2026.12.10", "working_directory": "landings/${{ matrix.landing }}"}},
+				_commonSteps.checkout,
+				{uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": "landings/${{ matrix.landing }}"}},
 				{name: "Type-check", run: "mise run typecheck"},
-				shared.stopRun,
+				pipeline.#StopRun,
 			]
 		}
 		// One job per landing under landings/ (each is its own Astro project).
@@ -65,11 +64,11 @@ workflows: test: githubactions.#Workflow & {
 			name:              "test (${{ matrix.landing }})"
 			needs:             ["config", "typecheck"]
 			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": timeouts.test
+			"timeout-minutes": _timeouts.test
 			defaults: run: "working-directory": "landings/${{ matrix.landing }}"
 			steps: [
-				commonSteps.checkout,
-				{uses: actions.mise.ref, with: {version: "2026.12.10", "working_directory": "landings/${{ matrix.landing }}"}},
+				_commonSteps.checkout,
+				{uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": "landings/${{ matrix.landing }}"}},
 				{name: "Type-check, unit tests, build, output checks", run: "mise run ci"},
 				{
 					name: "Build and check with a stub API_URL (plans widget)"
@@ -80,16 +79,9 @@ workflows: test: githubactions.#Workflow & {
 		}
 		docker: {
 			needs:       "test"
-			permissions: {contents: "read", actions: "write"}
+			permissions: pipeline.#StopPermissions
 			uses:        "./.github/workflows/docker-build.yml"
 		}
-		"manual-result": {
-			name:  "manual result"
-			needs: ["config", "typecheck", "test", "docker"]
-			if:    "always() && github.event_name == 'workflow_dispatch'"
-			permissions: statuses: "write"
-			uses: shared.report
-			with: needs: "${{ toJSON(needs) }}"
-		}
+		"manual-result": pipeline.#ManualResult & {needs: ["config", "typecheck", "test", "docker"]}
 	}
 }

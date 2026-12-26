@@ -63,12 +63,12 @@ YAML by hand. From the repository root:
 
 ```sh
 mise install          # cue, from the root mise.toml
-mise run ci:gen       # vet ci/cue and rewrite the workflows
-mise run ci:check     # regenerate, fail when a workflow differs from the committed file, run the script tests
+mise run ci:gen       # rewrite the workflows from ci/cue
+mise run ci:check     # fail when a workflow differs from ci/cue
 ```
 
-`ci:check` needs a clean `.github/workflows` folder: the script tests stage and restore edits
-there.
+The shared rules and the generator come from [pyrlyn/ci](https://github.com/pyrlyn/ci) at the commit in
+`ci/cue/revision`. `bash ci/cue/gen.sh update` takes the newest one and rewrites the workflows.
 
 ## What CI runs
 
@@ -76,7 +76,7 @@ there.
 | --- | --- | --- |
 | `test.yml` | Push to `main`; a pull request, once | `config / cue`: `mise run ci:check`. `typecheck (<landing>)`, one per landing: `mise run typecheck`. `test (<landing>)`, one per landing: `mise run ci`, then `pnpm run build && pnpm run check` again with `API_URL=https://api.e2e.test`. |
 | `docker-build.yml` | `test.yml`, after the tests | `docker (<landing>)`, one per landing: build the image from `Dockerfile`, run `mise run build`, build the image from `docker/static/Dockerfile`. Images are not pushed. |
-| `lighthouse-nightly.yaml` | 03:00 UTC daily, manual run | `config / cue`, then Lighthouse CI (`@lhci/cli@0.15.1`) on the Pyrlyn landing with `lighthouserc.mobile.json` and `lighthouserc.desktop.json`; reports are uploaded as an artifact. |
+| `lighthouse-nightly.yml` | 03:00 UTC daily, manual run | `config / cue`, then Lighthouse CI (`@lhci/cli@0.15.1`) on the Pyrlyn landing with `lighthouserc.mobile.json` and `lighthouserc.desktop.json`; reports are uploaded as an artifact. |
 | `ci-command.yml` | A `/ci` comment on a pull request | Starts `test.yml` for the last commit of the pull request |
 
 `test.yml` runs in this order, and a failed job stops the rest: `config` and `typecheck`, then `test`,
