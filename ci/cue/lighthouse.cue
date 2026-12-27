@@ -2,7 +2,9 @@
 // by hand. It replaces the github-workflows-kt script lighthouse-nightly.main.kts.
 package ci
 
-import "cue.dev/x/githubactions"
+import (
+	shared "github.com/pyrlyn/ci/steps"
+)
 
 // The landing the audit runs against; its own toolchain (node, pnpm) comes from its mise.toml.
 _lighthouseDir:     "landings/\(_lighthouseLanding)"
@@ -12,7 +14,7 @@ _lighthouseLanding: "pyrlyn"
 _lhciVersion: "0.15.1"
 _lhciCmd:     "npx --yes --ignore-scripts @lhci/cli@\(_lhciVersion) autorun"
 
-workflows: "lighthouse-nightly": githubactions.#Workflow & {
+workflows: "lighthouse-nightly": {
 	name: "lighthouse-nightly"
 	// 03:00 UTC = 05:00 Kyiv in winter (UTC+2). GitHub cron is UTC-only, so in summer (UTC+3) it runs at 06:00 Kyiv.
 	on: {
@@ -29,21 +31,21 @@ workflows: "lighthouse-nightly": githubactions.#Workflow & {
 		config: {
 			name:              "config / cue"
 			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": timeouts.config
+			"timeout-minutes": _timeouts.config
 			steps: [
-				commonSteps.checkout,
-				commonSteps.mise,
-				configStep,
+				_commonSteps.checkout,
+				_commonSteps.mise,
+				_configStep,
 			]
 		}
 		lighthouse: {
 			name:              "Lighthouse CI"
 			"runs-on":         "ubuntu-latest"
 			needs:             ["config"]
-			"timeout-minutes": timeouts.lighthouse
+			"timeout-minutes": _timeouts.lighthouse
 			steps: [
-				{name: "Checkout", uses: actions.checkout.ref, with: "persist-credentials": "false"},
-				{name: "Set up mise (node, pnpm)", uses: actions.mise.ref, with: {version: "2026.12.10", "working_directory": _lighthouseDir}},
+				{name: "Checkout", uses: shared.#Actions.checkout.ref, with: "persist-credentials": "false"},
+				{name: "Set up mise (node, pnpm)", uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": _lighthouseDir}},
 				{
 					name: "Build site"
 					// Production build env, served from the root so the audited URLs are /, /rtok/, /rtok/docs/.
@@ -64,7 +66,7 @@ workflows: "lighthouse-nightly": githubactions.#Workflow & {
 				},
 				{
 					name: "Upload Lighthouse reports"
-					uses: actions.uploadArtifact.ref
+					uses: shared.#Actions.uploadArtifact.ref
 					with: {
 						name:                "lighthouse-reports"
 						path:                "\(_lighthouseDir)/.lighthouseci/"

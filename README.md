@@ -46,16 +46,16 @@ Obsidian vault that starts at [`docs/Home.md`](docs/Home.md).
 
 ## CI config
 
-The workflows in `.github/workflows/` (`test.yml`, `docker-build.yml`, `ci-command.yml`, `lighthouse-nightly.yaml`) are generated
-from the CUE package in [`ci/cue/`](ci/cue/): GitHub needs YAML on disk, but CUE is the source. Never edit the YAML by hand; each
+The workflows in `.github/workflows/` (`test.yml`, `docker-build.yml`, `ci-command.yml`, `lighthouse-nightly.yml`) are generated
+from the CUE package in [`ci/cue/`](ci/cue/) and the shared rules of [pyrlyn/ci](https://github.com/pyrlyn/ci): GitHub needs YAML on disk, but CUE is the source. Never edit the YAML by hand; each
 file starts with a do-not-edit header.
 
 ```sh
 mise install          # cue, from the root mise.toml
-mise run ci:gen       # vet ci/cue and rewrite the workflows
-mise run ci:check     # regenerate and fail when a workflow differs from the committed file
+mise run ci:gen       # rewrite the workflows from ci/cue
+mise run ci:check     # fail when a workflow differs from ci/cue
 ```
 
 A pull request starts `test.yml` once, when it is opened or marked ready for review. Comment `/ci` or `run ci` on the
 pull request to run it for the last commit. Its `config / cue` job runs `mise run ci:check`. Action versions are pinned to
-commit SHAs in `ci/cue/actions.cue`. `pnpm-lock.yaml` in each landing stays YAML: pnpm owns it.
+commit SHAs in pyrlyn/ci and `ci/cue/project.cue`; `bash ci/cue/gen.sh update` takes the newest pyrlyn/ci. `pnpm-lock.yaml` in each landing stays YAML: pnpm owns it.

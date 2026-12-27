@@ -67,16 +67,16 @@ browser calls it directly with `fetch` (`src/scripts/plans.ts`); no generated cl
 
 ## Lighthouse
 
-The repository-root `.github/workflows/lighthouse-nightly.yaml` (generated from `lighthouse-nightly.main.kts` with
-github-workflows-kt) runs Lighthouse CI `@lhci/cli@0.15.1` nightly from this directory (03:00 UTC = 05:00 Kyiv in
+The repository-root `.github/workflows/lighthouse-nightly.yml` (generated from
+`ci/cue/lighthouse.cue`) runs Lighthouse CI `@lhci/cli@0.15.1` nightly from this directory (03:00 UTC = 05:00 Kyiv in
 winter, 06:00 in summer) and on workflow_dispatch against `/`, `/rtok/`, `/rtok/docs/` with the budgets from
 `lighthouserc.{mobile,desktop}.json`; reports are uploaded as artifacts. Locally:
 
 ```sh
 SITE_URL=https://pyrlyn.dev mise run build
 npx --yes --ignore-scripts @lhci/cli@0.15.1 autorun --config=lighthouserc.mobile.json   # or .desktop.json
-# From the repository root, after editing the script:
-kotlin .github/workflows/lighthouse-nightly.main.kts
+# From the repository root, after editing ci/cue/lighthouse.cue:
+mise run ci:gen
 ```
 
 ## Environment

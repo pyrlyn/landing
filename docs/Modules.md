@@ -106,26 +106,18 @@ Differences from the Pyrlyn landing:
 ## CI configuration
 
 Path: [`ci/cue/`](../ci/cue/). A CUE package (`github.com/pyrlyn/landings/ci@v0`, CUE language
-version `v0.18.0`) that imports the `cue.dev/x/githubactions` schema.
+version `v0.18.0`) on top of [pyrlyn/ci](https://github.com/pyrlyn/ci), which holds the
+shared rules, the common action pins and the workflow schema.
 
 | File | Content |
 | --- | --- |
 | `landings.cue` | The list of landings (`pyrlyn`, `mailune`) used as the job matrix, and job timeouts |
-| `actions.cue` | Third-party actions pinned to commit SHAs, shared steps, the config check step |
+| `project.cue` | Action pins that only this repository uses |
+| `steps.cue` | Shared steps, the config check step |
 | `test.cue` | The `test` workflow |
 | `docker_build.cue` | The `docker-build` workflow |
-| `ci_command.cue` | The `ci-command` workflow |
+| `ci-command.cue` | The `ci-command` workflow |
 | `lighthouse.cue` | The `lighthouse-nightly` workflow |
-
-## CI scripts
-
-Path: [`scripts/ci/`](../scripts/ci/). Needs `cue`, `bash`, `python3` and `git`.
-
-- `cue-ci.sh`: vets the CUE package and exports each workflow to `.github/workflows/` with a
-  do-not-edit header. In `check` mode it then fails when a generated file differs from the
-  committed one.
-- `annotate-action-pins.py`: rewrites each pinned `uses:` line to `repo@sha # tag`.
-- `cue-ci.test.sh`: tests that `cue-ci.sh check` accepts the committed workflows and rejects a
-  hand-edited one.
+| `revision`, `gen.sh` | The commit of pyrlyn/ci in use, and the script that generates or checks the YAML |
 
 The commands that run these are in [[Build#CI configuration|Build]].
