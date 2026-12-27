@@ -42,3 +42,7 @@ These notes are not published by either site. The Markdown that the sites publis
   contract for synced project pages and docs.
 - [plan/EA/task.md](../plan/EA/task.md): the open plan task.
 - [AGENTS.md](../AGENTS.md): working rules for this repository.
+
+## Reviews
+
+- [[2026-12-27-review-notes|Review notes (Dec 27)]]: remarks from the third review pass.
