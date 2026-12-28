@@ -5,5 +5,5 @@
   "newFileFolderPath": "docs",
   "attachmentFolderPath": "docs/assets",
   "alwaysUpdateLinks": true,
-  "userIgnoreFilters": ["node_modules/", "build/", ".astro/", ".lighthouseci/", "landings/pyrlyn/content/", "landings/mailune/content/"]
+  "userIgnoreFilters": ["node_modules/", "build/", ".astro/", ".lighthouseci/", "content/"]
 }

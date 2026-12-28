@@ -7,7 +7,7 @@ _miseVersion: "2026.12.14"
 // The steps every workflow shares.
 _commonSteps: {
 	checkout: shared.#Checkout & {with: "persist-credentials": false}
-	// Installs the tools in the mise.toml of the directory it runs in (the repository root: cue; a landing: node, pnpm).
+	// Installs the tools in mise.toml: node, pnpm and cue.
 	mise: shared.#MiseInstall & {with: version: _miseVersion}
 }
 

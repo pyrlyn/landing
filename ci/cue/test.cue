@@ -6,15 +6,12 @@
 // such a run on the pull request, so `manual-result` copies its result to the commit.
 package ci
 
-import (
-	"github.com/pyrlyn/ci/pipeline"
-	shared "github.com/pyrlyn/ci/steps"
-)
+import "github.com/pyrlyn/ci/pipeline"
 
 workflows: test: {
 	name: "test"
-	// Type-check, unit tests, build and output checks for each landing, on push to main and on pull requests.
-	// Node and pnpm come from each landing's mise.toml; no secrets are needed, so this runs on forks.
+	// Type-check, unit tests, build and output checks, on push to main and on pull requests.
+	// Node and pnpm come from mise.toml; no secrets are needed, so this runs on forks.
 	on: {
 		push: branches:      ["main"]
 		pull_request: types: pipeline.#PullRequestTypes
@@ -38,37 +35,26 @@ workflows: test: {
 			]
 		}
 		typecheck: {
-			strategy: {
-				"fail-fast": true
-				matrix: landing: _landingNames
-			}
-			name:              "typecheck (${{ matrix.landing }})"
+			name:              "typecheck"
 			if:                pipeline.#NotDraft
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": _timeouts.typecheck
 			permissions:       pipeline.#StopPermissions
-			defaults: run: "working-directory": "landings/${{ matrix.landing }}"
 			steps: [
 				_commonSteps.checkout,
-				{uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": "landings/${{ matrix.landing }}"}},
+				_commonSteps.mise,
 				{name: "Type-check", run: "mise run typecheck"},
 				pipeline.#StopRun,
 			]
 		}
-		// One job per landing under landings/ (each is its own Astro project).
 		test: {
-			strategy: {
-				"fail-fast": true
-				matrix: landing: _landingNames
-			}
-			name:              "test (${{ matrix.landing }})"
+			name:              "test"
 			needs:             ["config", "typecheck"]
 			"runs-on":         "ubuntu-latest"
 			"timeout-minutes": _timeouts.test
-			defaults: run: "working-directory": "landings/${{ matrix.landing }}"
 			steps: [
 				_commonSteps.checkout,
-				{uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": "landings/${{ matrix.landing }}"}},
+				_commonSteps.mise,
 				{name: "Type-check, unit tests, build, output checks", run: "mise run ci"},
 				{
 					name: "Build and check with a stub API_URL (plans widget)"

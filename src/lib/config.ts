@@ -25,7 +25,7 @@ export interface SiteConfig {
   apiUrl: string;
   /** Load analytics after window load + idle (PERF_DEFER_ANALYTICS=0 loads them at once). */
   deferAnalytics: boolean;
-  /** Origin of the standalone Mailune landing (landings/mailune); the Mailune teaser page links there. */
+  /** Origin of the standalone Mailune site; the Mailune teaser page links there. */
   mailuneUrl: string;
 }
 

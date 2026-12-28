@@ -1,4 +1,4 @@
-module: "github.com/pyrlyn/landings/ci@v0"
+module: "github.com/pyrlyn/landing/ci@v0"
 language: version: "v0.18.0"
 deps: {
 	"cue.dev/x/githubactions@v0": {
