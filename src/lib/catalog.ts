@@ -1,5 +1,6 @@
 // Marketplace helpers over content/projects (the `projects` content collection).
 import { getCollection } from "astro:content";
+import { esc } from "./html.ts";
 import { harvestFromMarkdown, normalizeNames } from "./names.ts";
 import { CATEGORIES, categoryOf, isFreeOnly, PRO, PRO_FALLBACK, RELEASE_STATUS, RELEASE_STATUS_FALLBACK, THEMES, VISIBLE_PRODUCTS, type Category, type Pro } from "./site.ts";
 
@@ -84,6 +85,10 @@ export function proFor(t: Project): Pro {
   const base = PRO[t.id] ?? PRO_FALLBACK;
   return { price: t.proPrice ?? base.price, features: base.features };
 }
+
+/** Short price line: "Free · Pro $X*" or "Free"; the plans widget updates the price. */
+export const proLabelHtml = (t: Project) =>
+  hasPro(t) ? `Free · Pro <span data-pro-price="${esc(t.id)}">${esc(proFor(t).price)}</span>*` : "Free";
 
 export const statusFor = (t: Project) => t.status ?? RELEASE_STATUS[t.id] ?? RELEASE_STATUS_FALLBACK;
 

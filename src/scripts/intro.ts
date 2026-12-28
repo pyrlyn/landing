@@ -1,7 +1,7 @@
 // Light sweep: one WebGL pass, about 1.6 s, then the canvas is removed. Mounted on <body> as a fixed
 // full-viewport layer so the sweep extends past the hero. Loaded by the site bundle only when motion
 // is allowed and the hero is on screen; the page is fully visible without it.
-import { cssVar } from "./dom.ts";
+import { cssVar } from "@pyrlyn/brand/landing/scripts/dom.ts";
 
 const VERT = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 

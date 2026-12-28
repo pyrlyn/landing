@@ -1,28 +1,30 @@
 ---
 title: Modules
 tags:
-  - landings
+  - landing
   - module
 ---
 
 # Modules
 
-The repository has two site projects and the tooling that generates its CI workflows. How the
-parts of a site work together is in [[docs/Architecture|Architecture]].
+The repository is one site project and the tooling that generates its CI workflows. How the parts of
+the site work together is in [[docs/Architecture|Architecture]].
 
 | Path | What it is |
 | --- | --- |
-| [`landings/pyrlyn/`](../landings/pyrlyn/) | The pyrlyn.dev site |
-| [`landings/mailune/`](../landings/mailune/) | The mailune.app site |
+| [`src/`](../src/) | The pyrlyn.dev site |
+| [`content/`](../content/) | Published Markdown |
+| [`public/`](../public/) | Static files copied as they are |
+| [`tests/`](../tests/), [`scripts/`](../scripts/) | Unit tests and the check of the built output |
+| [`docker/`](../docker/) | nginx configs and the static image |
 | [`ci/cue/`](../ci/cue/) | CUE source of the GitHub Actions workflows |
-| [`scripts/ci/`](../scripts/ci/) | Generator and tests for the workflows |
 | [`plan/`](../plan/) | Plan tasks |
 | [`docs/`](.) | These notes |
 
-## Pyrlyn landing
+## Site
 
-Path: [`landings/pyrlyn/`](../landings/pyrlyn/). An Astro project (`astro` 7.4.13, `marked`
-18.4.0) that depends on nothing else in the repository.
+An Astro project that depends on `astro`, `marked` and `@pyrlyn/brand`. The brand's part is described
+in [[docs/Architecture#The theme|The theme]].
 
 ### Pages (`src/pages/`)
 
@@ -39,13 +41,14 @@ Path: [`landings/pyrlyn/`](../landings/pyrlyn/). An Astro project (`astro` 7.4.1
 
 ### Layouts and components
 
-- `src/layouts/Base.astro`: the site shell (head, header, main, footer).
-- `src/layouts/DocsLayout.astro`: the docs shell (sticky docs navigation, optional table of
-  contents, previous and next links).
-- `src/components/`: widgets used by the pages, for example `Terminal.astro` (console demo
-  rendered in its final state), `ProductsMenu.astro`, `Search.astro`, `DocsNav.astro`,
-  `RingCarousel.astro` (home hero), `PlanTemplate.astro` and `ProWishlist.astro` (pricing), and
-  product visuals such as `CodeGraph.astro` and `KetchRoute.astro`.
+- `src/layouts/Base.astro`: this site's data on the brand's page shell (head, header, search, main,
+  footer).
+- `src/layouts/DocsLayout.astro`: the docs pages on the brand's `DocsPage` (sticky docs navigation,
+  optional table of contents, previous and next links).
+- `src/components/`: the parts only this site has: `RingCarousel.astro` (home hero),
+  `PlanTemplate.astro` and `ProWishlist.astro` (pricing), and product visuals such as
+  `CodeGraph.astro` and `KetchRoute.astro`. `ProductsMenu.astro`, `Picture.astro` and
+  `ProLabel.astro` are thin wrappers that pass this site's data to a brand component.
 
 ### Library (`src/lib/`)
 
@@ -63,55 +66,35 @@ Path: [`landings/pyrlyn/`](../landings/pyrlyn/). An Astro project (`astro` 7.4.1
 | `data.ts` | Typed access to `src/data/*.json` |
 | `routes.ts` | Every indexable path, for the sitemap |
 | `seo.ts` | Meta text and schema.org JSON-LD |
-| `css.ts`, `minify.ts` | Minify and inline the stylesheets |
-| `head-scripts.ts` | Inline head scripts: theme before first paint, analytics bootstrap |
-| `product-copy.ts`, `bento.ts`, `icons.ts`, `logo.ts` | Hero copy, docs overview layout, inline icons, the logo |
+| `css.ts` | This site's own CSS, minified for the page shell |
+| `analytics.ts` | Inline analytics bootstrap |
+| `product-copy.ts` | Hero copy |
+| `doc-links.ts` | Resolves relative links in synced docs |
 
 ### Other folders
 
 - `src/data/`: `showcase.json` (demos and flows), `docs-overview.json` (docs overview copy),
   `docs-nav.json` (docs navigation and exclusions).
-- `src/scripts/`: browser TypeScript. `site.ts` is the entry; `intro.ts` and `plans.ts` are lazy
-  chunks.
-- `src/styles/`: plain CSS.
+- `src/scripts/`: browser TypeScript. `site.ts` is the entry; it starts the brand's scripts and then
+  `visuals.ts`, `carousels.ts` and `audience.ts`. `intro.ts` and `plans.ts` are lazy chunks.
+- `src/styles/`: this site's own CSS, on top of the theme.
 - `content/`: published Markdown, mostly synced from product repositories. Do not edit it here.
 - `public/`: static files copied as they are (product images, brand assets, favicons).
-- `docs/screenshots/`: screenshots kept with the project. Both `.dockerignore` files exclude
-  `docs/` from the image build.
-- `tests/`: unit tests run with `node --test` (`config`, `html`, `seo`, `client`).
+- `docs/screenshots/`: screenshots of earlier changes. `.dockerignore` excludes `docs/` from the
+  image build.
+- `tests/`: unit tests run with `node --test` (`config`, `html`, `doc-links`, `seo`, `client`).
 - `scripts/check-site.ts`: checks on the built output.
 - `docker/`: nginx configs and the static image.
 
-## Mailune landing
-
-Path: [`landings/mailune/`](../landings/mailune/). A self-contained copy of the Pyrlyn landing
-trimmed to one product. It depends on nothing else in the repository.
-
-Differences from the Pyrlyn landing:
-
-- **Pages.** `src/pages/index.astro` renders `content/projects/mailune.md` at `/` and fails the
-  build when that file is missing. `src/pages/mailune/index.html.ts` writes a `noindex`
-  meta-refresh stub at `/mailune/` that sends old links to `/`. There are no product, docs,
-  Support or Team pages. The sitemap lists only `/`.
-- **Configuration.** `src/lib/config.ts` defaults `SITE_URL` to `https://mailune.app` and reads
-  `PYRLYN_URL` (default `https://pyrlyn.dev`) for the header and footer links to the Pyrlyn site.
-  It has no `MAILUNE_URL`.
-- **Catalog.** `VISIBLE_PRODUCTS` in `src/lib/site.ts` is `mailune` only. The project schema has
-  no `language` key.
-- **Docs.** `src/lib/docs.ts` and `src/data/docs-nav.json` are present but there are no docs
-  pages; `content/docs/` holds only a README.
-- **Images.** The image runs unprivileged nginx (uid 101) on port 8080 with a `/healthz` health
-  check; the Pyrlyn image listens on port 80.
-
 ## CI configuration
 
-Path: [`ci/cue/`](../ci/cue/). A CUE package (`github.com/pyrlyn/landings/ci@v0`, CUE language
+Path: [`ci/cue/`](../ci/cue/). A CUE package (`github.com/pyrlyn/landing/ci@v0`, CUE language
 version `v0.18.0`) on top of [pyrlyn/ci](https://github.com/pyrlyn/ci), which holds the
 shared rules, the common action pins and the workflow schema.
 
 | File | Content |
 | --- | --- |
-| `landings.cue` | The list of landings (`pyrlyn`, `mailune`) used as the job matrix, and job timeouts |
+| `timeouts.cue` | Job timeouts |
 | `project.cue` | Action pins that only this repository uses |
 | `steps.cue` | Shared steps, the config check step |
 | `test.cue` | The `test` workflow |

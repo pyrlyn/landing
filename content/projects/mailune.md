@@ -12,10 +12,8 @@ accentLight: "#335C8C"
 order: 5
 ---
 
-<!-- Teaser for the Pyrlyn site. Mailune has its own landing in this repository,
-landings/mailune/ (https://mailune.app/), which carries the full copy from
-pyrlyn/mailune docs/site.md (landings/mailune/content/projects/mailune.md). Keep this page short:
-it links there. Front matter follows CONTENT_CONTRACT.md; accents are the dark-theme accent,
+<!-- Teaser for the Pyrlyn site. Mailune is to have its own site (https://mailune.app/); the full
+copy is pyrlyn/mailune docs/site.md. Keep this page short: it links there. Front matter follows CONTENT_CONTRACT.md; accents are the dark-theme accent,
 the dark-theme accent-bright and the seal blue in pyrlyn/brand brands/mailune/tokens.json. -->
 
 ## Overview

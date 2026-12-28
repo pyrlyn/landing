@@ -1,6 +1,8 @@
 ---
 // Ketch getting started: a vertical three-step rail.
-import { docCodeBlock, docsHref } from "../lib/docs";
+import Breadcrumb from "@pyrlyn/brand/landing/astro/Breadcrumb.astro";
+import { docCodeBlock } from "@pyrlyn/brand/landing/lib/code-block.ts";
+import { docsHref } from "../lib/docs";
 import { renderInline } from "../lib/sections";
 import type { Project } from "../lib/catalog";
 interface Props { tool: Project }
@@ -26,7 +28,7 @@ const DEMO = `<figure class="term glass glass--thick gs__term"><div class="term_
 rtok 0.1.0</pre><figcaption class="term__cap">Example output from the Ketch README demo (Apple silicon, rtok 0.1.0). Asset name and version depend on your machine and the latest release.</figcaption></figure>`;
 ---
 <article class="gs" aria-labelledby="gs-title">
-<header class="gs__head"><nav class="breadcrumb" aria-label="Breadcrumb"><a href={docsHref(tool.id)}>{`${tool.title} docs`}</a><span aria-hidden="true">/</span><span>Start</span></nav><h1 class="dhero__title" id="gs-title">{`Getting started with ${tool.title}`}</h1><p class="lead">{"Three steps from nothing to a verified tool on your "}<code class="inline-code">PATH</code>{". Ketch is a command-line tool: there is no account to create and nothing to sign up for."}</p></header>
+<header class="gs__head"><Breadcrumb links={[{ href: docsHref(tool.id), label: `${tool.title} docs` }]} here="Start" /><h1 class="dhero__title" id="gs-title">{`Getting started with ${tool.title}`}</h1><p class="lead">{"Three steps from nothing to a verified tool on your "}<code class="inline-code">PATH</code>{". Ketch is a command-line tool: there is no account to create and nothing to sign up for."}</p></header>
 <ol class="gs__rail">
 {steps.map((s, i) => <li class="gs__step" style={`--i:${i}`}><span class="gs__n" aria-hidden="true">{`${i + 1}`}</span><div class="gs__body glass"><h2 class="h3 gs__title"><span class="sr-only">{`Step ${i + 1}: `}</span>{s.title}</h2><p set:html={renderInline(s.text)} /><Fragment set:html={docCodeBlock(s.code, "bash")} />{i === 0 && alternatives.length > 0 && <details class="gs__alt"><summary>Windows, Homebrew or mise</summary>{alternatives.map((c) => <Fragment set:html={docCodeBlock(c, c.startsWith("irm ") ? "powershell" : "bash")} />)}</details>}</div></li>)}
 <li class="gs__step" style="--i:2"><span class="gs__n" aria-hidden="true">3</span><div class="gs__body glass"><h2 class="h3 gs__title"><span class="sr-only">Step 3: </span>See what it did</h2><p>{"Ketch reports each stage: resolving the package, downloading the asset for your platform, verifying the checksum, and the installed version. The tool is on your "}<code class="inline-code">PATH</code>{" straight away."}</p><Fragment set:html={DEMO} /></div></li>

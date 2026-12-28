@@ -1,5 +1,6 @@
 ---
 // One page per synced doc plus site-authored pages.
+import Breadcrumb from "@pyrlyn/brand/landing/astro/Breadcrumb.astro";
 import DocsLayout from "../../../layouts/DocsLayout.astro";
 import KetchGettingStarted from "../../../components/KetchGettingStarted.astro";
 import { getTools, type Project } from "../../../lib/catalog";
@@ -25,7 +26,7 @@ const shortSha = pd.source?.sha?.slice(0, SHORT_SHA);
 {authored ? <KetchGettingStarted tool={tool} /> : (
 <article class="doc" aria-labelledby="doc-title">
 <header class="doc__head">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href={docsHref(tool.id)}>{`${tool.title} docs`}</a><span aria-hidden="true">/</span><span>{page.group}</span></nav>
+<Breadcrumb links={[{ href: docsHref(tool.id), label: `${tool.title} docs` }]} here={page.group} />
 <h1 class="doc__title" id="doc-title">{page.title}</h1>
 <p class="doc__meta"><span>{"From "}<code>{`docs/${page.file}`}</code>{shortSha && <Fragment>{" at "}<code>{shortSha}</code></Fragment>}</span>{page.sourceUrl && <a href={page.sourceUrl} rel="noopener">{"View on GitHub "}<span aria-hidden="true">↗</span></a>}</p>
 </header>

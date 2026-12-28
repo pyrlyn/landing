@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { esc, jsString, safeHref, safeHtml, textOf } from "../src/lib/html.ts";
+import { esc, safeHref, safeHtml, textOf } from "../src/lib/html.ts";
 
 test("keeps allow-listed tags without attributes", () => {
   assert.equal(safeHtml("<KBD>Ctrl</KBD><br/><details open><summary>s</summary></details>"), "<kbd>Ctrl</kbd><br/><details open><summary>s</summary></details>");
@@ -36,9 +36,8 @@ test("href drops script-capable schemes, even when obfuscated", () => {
   }
 });
 
-test("esc and jsString", () => {
+test("esc covers text and attributes", () => {
   assert.equal(esc('<a href="x">&</a>'), "&lt;a href=&quot;x&quot;&gt;&amp;&lt;/a&gt;");
-  assert.equal(jsString("</script>"), '"\\u003c/script>"');
 });
 
 test("textOf drops tags and decodes character references once", () => {

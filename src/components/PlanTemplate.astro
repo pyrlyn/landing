@@ -1,7 +1,7 @@
 ---
 // The tier card the plans widget clones once per backend plan. Waitlist plans keep the join form, free
 // plans the install link; a paid plan on sale keeps neither, because the API has no checkout yet.
-import Icon from "./Icon.astro";
+import Icon from "@pyrlyn/brand/landing/astro/Icon.astro";
 import type { Project } from "../lib/catalog";
 interface Props { tool: Project }
 const { tool } = Astro.props;

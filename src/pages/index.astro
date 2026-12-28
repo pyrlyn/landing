@@ -1,9 +1,15 @@
 ---
 // Marketplace home.
+import Checklist from "@pyrlyn/brand/landing/astro/Checklist.astro";
+import Cta from "@pyrlyn/brand/landing/astro/Cta.astro";
+import FaqItem from "@pyrlyn/brand/landing/astro/FaqItem.astro";
+import FeatureCard from "@pyrlyn/brand/landing/astro/FeatureCard.astro";
+import Icon from "@pyrlyn/brand/landing/astro/Icon.astro";
+import SectionHead from "@pyrlyn/brand/landing/astro/SectionHead.astro";
+import StepCard from "@pyrlyn/brand/landing/astro/StepCard.astro";
+import Terminal from "@pyrlyn/brand/landing/astro/Terminal.astro";
 import Base from "../layouts/Base.astro";
-import Icon from "../components/Icon.astro";
 import Picture from "../components/Picture.astro";
-import Terminal from "../components/Terminal.astro";
 import RingCarousel, { type Hotspot } from "../components/RingCarousel.astro";
 import ProWishlist from "../components/ProWishlist.astro";
 import { abs, url } from "../lib/config";
@@ -87,7 +93,7 @@ const why = [
 </section>
 
 <section class="section container" id="catalog" aria-labelledby="cat-title">
-<header class="section__head"><p class="eyebrow">Catalog</p><h2 class="h2" id="cat-title">Every tool, free to start.</h2><p class="lead">Each tool is a standalone binary with its own page, demo and install command.</p></header>
+<SectionHead id="cat-title" eyebrow="Catalog" title="Every tool, free to start.">Each tool is a standalone binary with its own page, demo and install command.</SectionHead>
 <nav class="cat-chips" aria-label="Product categories">{groups.map((g) => <a href={`#cat-${g.category.id}`} class="cat-chip">{g.category.label}<span>{g.tools.length}</span></a>)}</nav>
 {groups.map((g) => (
 <div class="cat-group" id={`cat-${g.category.id}`} aria-labelledby={`cat-h-${g.category.id}`}>
@@ -113,32 +119,31 @@ const why = [
 </section>
 
 <section class="section container" id="how" aria-labelledby="how-title">
-<header class="section__head"><p class="eyebrow">How it works</p><h2 class="h2" id="how-title">Pick. Install. Grow.</h2></header>
+<SectionHead id="how-title" eyebrow="How it works" title="Pick. Install. Grow." />
 <ol class="steps">
-<li class="card glass step"><span class="step__n" aria-hidden="true">01</span><h3 class="h3">Pick a tool</h3><p>Browse the catalog; every product page shows a live terminal demo and the exact install command.</p></li>
-<li class="card glass step"><span class="step__n" aria-hidden="true">02</span><h3 class="h3">Install the free edition</h3><p>One command — installer script, Ketch, Homebrew or your package manager. The open-source edition is the full tool.</p></li>
-<li class="card glass step"><span class="step__n" aria-hidden="true">03</span><h3 class="h3">Add Pro per tool</h3><p>{"Only for the tools your team relies on, on top of the same binary. "}<span class="badge badge--placeholder">Placeholder</span></p></li>
+<StepCard n={1} title="Pick a tool">Browse the catalog; every product page shows a live terminal demo and the exact install command.</StepCard>
+<StepCard n={2} title="Install the free edition">One command — installer script, Ketch, Homebrew or your package manager. The open-source edition is the full tool.</StepCard>
+<StepCard n={3} title="Add Pro per tool">{"Only for the tools your team relies on, on top of the same binary. "}<span class="badge badge--placeholder">Placeholder</span></StepCard>
 </ol>
 </section>
 
 <section class="section container" aria-labelledby="why-title">
-<header class="section__head"><p class="eyebrow">Why these tools</p><h2 class="h2" id="why-title">Small, local, accountable.</h2></header>
-<ul class="grid grid--4" role="list">{why.map((c) => <li class="card glass shine"><span class="icon" aria-hidden="true"><Icon name={c.icon} /></span><h3 class="h3">{c.title}</h3><p>{c.body}</p></li>)}</ul>
+<SectionHead id="why-title" eyebrow="Why these tools" title="Small, local, accountable." />
+<ul class="grid grid--4" role="list">{why.map((c) => <FeatureCard icon={c.icon} title={c.title}>{c.body}</FeatureCard>)}</ul>
 </section>
 
 <section class="section container" id="pricing" aria-labelledby="pricing-title">
-<header class="section__head section__head--center">
-<div class="section-flag"><p class="eyebrow">Pricing</p><span class="badge badge--placeholder">Pro is a placeholder</span></div>
-<h2 class="h2" id="pricing-title">Free forever. Pro, per tool.</h2>
-<p class="lead">Every tool has a free open-source edition. Pro tiers below are illustrative placeholders for this MVP.</p>
-</header>
+<SectionHead id="pricing-title" eyebrow="Pricing" title="Free forever. Pro, per tool." center>
+<span slot="flag" class="badge badge--placeholder">Pro is a placeholder</span>
+Every tool has a free open-source edition. Pro tiers below are illustrative placeholders for this MVP.
+</SectionHead>
 <div class="grid grid--3">
 {tools.map((p) => (
 <article class="card glass price-card" style={`--card-accent:${p.accent}`} aria-labelledby={`pr-${p.id}`}>
 <h3 class="oss-card__title" id={`pr-${p.id}`}>{p.title}<span>.</span></h3>
 <p class="cat-tag">{categoryFor(p).label}</p>
-<div class="price-tier"><div class="tier__head"><strong>Free · OSS</strong><span class="price__num price__num--sm">{hasPro(p) ? "$0" : "Free"}</span></div><ul class="checklist">{(FREE_HIGHLIGHTS[p.id] ?? ["The full open-source tool"]).map((f) => <li><Icon name="check" size={16} />{` ${f}`}</li>)}</ul><a href={url(`/${p.id}/#install`)} class="btn btn--glass btn--block">Install free</a></div>
-{hasPro(p) && <div class="price-tier price-tier--pro"><div class="tier__head"><strong>{"Pro "}<span class="badge badge--placeholder">Placeholder</span></strong><span class="price__num price__num--sm"><span data-pro-price={p.id}>{proFor(p).price}</span>{"*"}</span></div><ul class="checklist">{proFor(p).features.map((f) => <li><Icon name="check" size={16} />{` ${f}`}</li>)}</ul><ProWishlist tool={p} describedBy="pricing-note" /></div>}
+<div class="price-tier"><div class="tier__head"><strong>Free · OSS</strong><span class="price__num price__num--sm">{hasPro(p) ? "$0" : "Free"}</span></div><Checklist items={FREE_HIGHLIGHTS[p.id] ?? ["The full open-source tool"]} /><a href={url(`/${p.id}/#install`)} class="btn btn--glass btn--block">Install free</a></div>
+{hasPro(p) && <div class="price-tier price-tier--pro"><div class="tier__head"><strong>{"Pro "}<span class="badge badge--placeholder">Placeholder</span></strong><span class="price__num price__num--sm"><span data-pro-price={p.id}>{proFor(p).price}</span>{"*"}</span></div><Checklist items={proFor(p).features} /><ProWishlist tool={p} describedBy="pricing-note" /></div>}
 </article>
 ))}
 </div>
@@ -146,20 +151,19 @@ const why = [
 </section>
 
 <section class="section container container--narrow" id="faq" aria-labelledby="faq-title">
-<header class="section__head"><p class="eyebrow">FAQ</p><h2 class="h2" id="faq-title">Questions, answered.</h2></header>
+<SectionHead id="faq-title" eyebrow="FAQ" title="Questions, answered." />
 <div class="faq">
-<details class="faq__item glass"><summary>What is free, and what would I pay for?</summary><div class="faq__body"><p>Every tool’s open-source edition is free — the full binary, no feature gates. Pro tiers (placeholder) would add team features on top, priced per tool.</p></div></details>
-<details class="faq__item glass"><summary>How are the tools licensed?</summary><div class="faq__body"><p>All tools in the catalog except Weft use the same licensing. You can use each one under any of the following, at your choice (Weft is under the Apache License 2.0):</p><ol class="license">{LICENSE.items.map((l) => <li><span><strong>{l.name}</strong>{` — ${l.text}`}</span></li>)}</ol></div></details>
-<details class="faq__item glass"><summary>What data leaves my machine?</summary><div class="faq__body"><p>The open-source tools run locally and keep their ledgers on disk; Rtok and Cox export telemetry only if you point them at an OTLP endpoint. Pro data handling terms are a placeholder and will be published before any launch.</p></div></details>
-<details class="faq__item glass"><summary>Can I self-host?</summary><div class="faq__body"><p>The free editions are local binaries — there is nothing to host. A self-hosted Pro option is a placeholder in this MVP.</p></div></details>
-<details class="faq__item glass"><summary>How do I upgrade a tool to Pro?</summary><div class="faq__body"><p>Keep your existing install; Pro (placeholder) is designed to connect on top of the same binary, one tool at a time.</p></div></details>
+<FaqItem question="What is free, and what would I pay for?"><p>Every tool’s open-source edition is free — the full binary, no feature gates. Pro tiers (placeholder) would add team features on top, priced per tool.</p></FaqItem>
+<FaqItem question="How are the tools licensed?"><p>All tools in the catalog except Weft use the same licensing. You can use each one under any of the following, at your choice (Weft is under the Apache License 2.0):</p><ol class="license">{LICENSE.items.map((l) => <li><span><strong>{l.name}</strong>{` — ${l.text}`}</span></li>)}</ol></FaqItem>
+<FaqItem question="What data leaves my machine?"><p>The open-source tools run locally and keep their ledgers on disk; Rtok and Cox export telemetry only if you point them at an OTLP endpoint. Pro data handling terms are a placeholder and will be published before any launch.</p></FaqItem>
+<FaqItem question="Can I self-host?"><p>The free editions are local binaries — there is nothing to host. A self-hosted Pro option is a placeholder in this MVP.</p></FaqItem>
+<FaqItem question="How do I upgrade a tool to Pro?"><p>Keep your existing install; Pro (placeholder) is designed to connect on top of the same binary, one tool at a time.</p></FaqItem>
 </div>
 </section>
 
 <section class="container" aria-labelledby="cta-title">
-<div class="cta glass glass--thick">
-<div class="cta__copy"><h2 class="h2" id="cta-title">Find your next tool.</h2><p class="muted">Install one binary in under a minute. No account needed.</p></div>
-<div class="cta__actions"><a href={url("/#catalog")} class="btn btn--primary btn--lg">Browse the catalog</a><a href={url(`/${featured.id}/`)} class="btn btn--glass btn--lg">{`See ${featured.title}`}</a></div>
-</div>
+<Cta id="cta-title" title="Find your next tool." text="Install one binary in under a minute. No account needed.">
+<Fragment slot="actions"><a href={url("/#catalog")} class="btn btn--primary btn--lg">Browse the catalog</a><a href={url(`/${featured.id}/`)} class="btn btn--glass btn--lg">{`See ${featured.title}`}</a></Fragment>
+</Cta>
 </section>
 </Base>

@@ -1,6 +1,5 @@
 // Guards for HTML that comes from synced Markdown (product READMEs and docs/ folders).
 
-
 /** Raw tags kept as HTML; everything else is shown as text. */
 const SAFE_TAGS = new Set(["br", "kbd", "sub", "sup", "details", "summary", "b", "i", "em", "strong", "code"]);
 
@@ -28,12 +27,12 @@ export function safeHref(href: string): string {
   return scheme && !["http", "https", "mailto"].includes(scheme) ? "#" : href;
 }
 
-/** Attribute/text escape (& < > " only), the site's own `esc`. */
+/**
+ * Attribute/text escape (& < > " only). The brand has the same helper, but Node runs the tests on these files
+ * directly and does not strip types inside node_modules.
+ */
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-/** A JS string literal that is safe inside an inline <script>. */
-export const jsString = (s: string) => JSON.stringify(s).replace(/</g, "\\u003c");
 
 const NAMED_ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0" };
 

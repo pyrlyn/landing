@@ -1,19 +1,18 @@
 ---
 title: Usage
 tags:
-  - landings
+  - landing
   - guide
 ---
 
 # Usage
 
-How to run a site, configure a build, build the images, and make the common content changes.
+How to run the site, configure a build, build the images, and make the common content changes.
 Toolchain and checks are in [[Build]].
 
-## Run a site locally
+## Run the site locally
 
 ```sh
-cd landings/pyrlyn      # or landings/mailune
 mise install
 mise run dev            # http://localhost:4321
 ```
@@ -25,31 +24,27 @@ mise run dev            # http://localhost:4321
 Every variable is optional and is fixed at build time: changing one means a rebuild. Only public
 values belong in them; the Algolia key must be the search-only key.
 
-| Variable | Purpose | Landing |
-| --- | --- | --- |
-| `SITE_URL` | Canonical origin. Default `https://pyrlyn.dev` or `https://mailune.app`. | Both |
-| `SITE_BASE` | Path prefix. Default `/`. | Both |
-| `GA_MEASUREMENT_ID` | GA4 ID. A public fallback is built in; `off` disables it. | Both |
-| `POSTHOG_KEY`, `POSTHOG_HOST` | PostHog key and host. A public fallback is built in; `off` disables it. | Both |
-| `PERF_DEFER_ANALYTICS` | `0` loads analytics at once. Default: after load and idle. | Both |
-| `API_URL` | Landing API for plans and the wishlist. Empty keeps the placeholder tiers. | Both |
-| `ALGOLIA_APP_ID`, `ALGOLIA_SEARCH_KEY`, `ALGOLIA_INDEX` | Header search. Off when the ID or key is unset. | Both |
-| `MAILUNE_URL` | The Mailune site that `/mailune/` links to. Default `https://mailune.app/`. | Pyrlyn |
-| `PYRLYN_URL` | The Pyrlyn site linked from the header and footer. Default `https://pyrlyn.dev`. | Mailune |
+| Variable | Purpose |
+| --- | --- |
+| `SITE_URL` | Canonical origin. Default `https://pyrlyn.dev`. |
+| `SITE_BASE` | Path prefix. Default `/`. |
+| `GA_MEASUREMENT_ID` | GA4 ID. A public fallback is built in; `off` disables it. |
+| `POSTHOG_KEY`, `POSTHOG_HOST` | PostHog key and host. A public fallback is built in; `off` disables it. |
+| `PERF_DEFER_ANALYTICS` | `0` loads analytics at once. Default: after load and idle. |
+| `API_URL` | Landing API for plans and the wishlist. Empty keeps the placeholder tiers. |
+| `ALGOLIA_APP_ID`, `ALGOLIA_SEARCH_KEY`, `ALGOLIA_INDEX` | Header search. Off when the ID or key is unset. |
+| `MAILUNE_URL` | The Mailune site that `/mailune/` links to. Default `https://mailune.app/`. |
 
-The values are read in `src/lib/config.ts` and `astro.config.mjs` of each project.
+The values are read in `src/lib/config.ts` and `astro.config.mjs`.
 
 ## Docker images
 
-Each project has two Dockerfiles. Run the commands from the project directory.
+There are two Dockerfiles. Run the commands from the repository root.
 
 ```sh
 # Build the site inside the image and serve it with nginx
-docker build -t pyrlyn-landing .          # landings/pyrlyn, listens on port 80
+docker build -t pyrlyn-landing .          # listens on port 80
 docker run --rm -p 8080:80 pyrlyn-landing
-
-docker build -t mailune-landing .         # landings/mailune, listens on port 8080
-docker run --rm -p 8080:8080 mailune-landing
 ```
 
 `docker/static/Dockerfile` packs an already built `build/site` into the same nginx base:
@@ -57,13 +52,24 @@ docker run --rm -p 8080:8080 mailune-landing
 ```sh
 mise run build
 docker build --platform linux/amd64 -f docker/static/Dockerfile \
-  --build-context conf=docker/static -t mailune-landing:<sha12> build/site
+  --build-context conf=docker/static -t pyrlyn-landing-kotlin:<sha12> build/site
 ```
 
-The Pyrlyn static image is built the same way with the tag `pyrlyn-landing-kotlin:<sha12>`, which
-the deploy playbook expects. Deploy steps are in
-[landings/pyrlyn/README.md](../landings/pyrlyn/README.md) and
-[landings/mailune/README.md](../landings/mailune/README.md).
+The deploy playbook expects the tag `pyrlyn-landing-kotlin:<sha12>`. Deploy steps are in
+[README.md](../README.md).
+
+## Change the look
+
+The theme is `@pyrlyn/brand`, and every site in this style uses it. Decide first where a change
+belongs:
+
+- A colour, a shared component, the header, footer, docs pages or their scripts: change
+  `themes/landing/` in `pyrlyn/brand`, then take the new commit here with
+  `pnpm add "@pyrlyn/brand@github:pyrlyn/brand#<commit>"` and run `mise run ci`.
+- A part that only pyrlyn.dev has (product visuals, the ring carousel, the intro, page copy):
+  change it in `src/`.
+
+What comes from where is in [[docs/Architecture#The theme|Architecture]].
 
 ## Change product content
 
@@ -76,12 +82,12 @@ the sync bring it here:
 What the renderer accepts is listed in
 [[docs/Architecture#What the docs renderer supports|What the docs renderer supports]]. The files
 that are written for this site by hand, or copied by hand, are listed in
-[content/projects/README.md](../landings/pyrlyn/content/projects/README.md) and
-[content/docs/README.md](../landings/pyrlyn/content/docs/README.md).
+[content/projects/README.md](../content/projects/README.md) and
+[content/docs/README.md](../content/docs/README.md).
 
 ## Change the docs navigation
 
-Edit [`landings/pyrlyn/src/data/docs-nav.json`](../landings/pyrlyn/src/data/docs-nav.json). Each
+Edit [`src/data/docs-nav.json`](../src/data/docs-nav.json). Each
 product has:
 
 - `groups`: a list of `{ "label", "items" }`. An item is `{ "file", "title" }` for a synced file
@@ -93,23 +99,13 @@ A synced file that is in neither list still gets a page in a trailing "More" gro
 
 ## Show or hide a product
 
-A product appears on the Pyrlyn site when all of these hold:
+A product appears on the site when all of these hold:
 
 1. `content/projects/<product>.md` exists with valid front matter.
 2. The product is in `VISIBLE_PRODUCTS` in
-   [`landings/pyrlyn/src/lib/site.ts`](../landings/pyrlyn/src/lib/site.ts).
+   [`src/lib/site.ts`](../src/lib/site.ts).
 3. The product has a category in `PRODUCT_CATEGORY` in the same file. Without one it is shown in
    the last category.
 
 Themes, release status, license wording and placeholder Pro tiers of a product are in the same
 file. The build fails when a product in `VISIBLE_PRODUCTS` has no project file.
-
-## Add a landing
-
-1. Create the project under `landings/<name>/` with its own Astro config, `package.json`,
-   lockfile, `mise.toml` and Dockerfiles.
-2. Add `<name>` to `_landings` in [`ci/cue/landings.cue`](../ci/cue/landings.cue).
-3. Run `mise run ci:gen` from the repository root and commit the regenerated workflows.
-
-The `test` and `docker-build` workflows then run one more job for the new landing. They expect
-the `ci` and `build` mise tasks, a `Dockerfile` and a `docker/static/Dockerfile` in the project.

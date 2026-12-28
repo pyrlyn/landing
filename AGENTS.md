@@ -4,18 +4,21 @@ If an AGENTS.md or CLAUDE.md exists higher in the tree, follow it too; on confli
 
 ## What this repo is
 
-Static [Astro](https://astro.build) sites for pyrlyn.dev and mailune.app. Each site is its own project under
-`landings/`, with its own Astro config, lockfile, `mise.toml` and Dockerfiles; the two share no code and link to each
-other only by public URL. The Markdown under `landings/<site>/content/` is site content that the build publishes, and
-most of it is a copy of a product repository's `docs/` folder: change it in the product repository, not here. The
-workflows in `.github/workflows/` are generated from the CUE package in `ci/cue/` and are never edited by hand.
+The static [Astro](https://astro.build) site for pyrlyn.dev, one project at the repository root. Its theme and shared
+parts (page shell, components, styles, browser scripts) come from `@pyrlyn/brand`, pinned to a commit in `package.json`:
+a part that another site could use is added there, not here. The Markdown under `content/` is site content that the
+build publishes, and most of it is a copy of a product repository's `docs/` folder: change it in the product repository,
+not here. The workflows in `.github/workflows/` are generated from the CUE package in `ci/cue/` and are never edited by hand.
 
 | Path | Role |
 | --- | --- |
-| `landings/pyrlyn/` | The pyrlyn.dev site: catalog, product pages, product docs |
-| `landings/mailune/` | The mailune.app site: one product page |
+| `src/` | The site: catalog, product pages, product docs |
+| `content/` | Published Markdown, mostly synced from the product repositories |
+| `public/` | Static files copied as they are |
+| `tests/`, `scripts/` | Unit tests and the check of the built output |
+| `docker/`, `Dockerfile` | nginx config and the images |
 | `ci/cue/` | Source and generator of the GitHub Actions workflows |
-| `docs/` | Notes about this repository (not published by either site) |
+| `docs/` | Notes about this repository (not published by the site) |
 
 ## Documentation
 

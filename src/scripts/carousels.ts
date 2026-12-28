@@ -1,6 +1,6 @@
 // Cox scenes (tabs + perspective panels) and the home ring carousel with hotspots.
-import { closestOf, keyOf, mq, noScroll, onVisible, q, qa, REDUCE_MOTION, setStyle } from "./dom.ts";
-import { Terminal } from "./terminal.ts";
+import { closestOf, keyOf, mq, noScroll, onVisible, q, qa, REDUCE_MOTION, setStyle } from "@pyrlyn/brand/landing/scripts/dom.ts";
+import { Terminal } from "@pyrlyn/brand/landing/scripts/terminal.ts";
 
 const SCENE_VISIBLE_THRESHOLD = 0.35;
 const RING_AUTO_MS = 4200;

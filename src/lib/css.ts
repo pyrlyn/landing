@@ -1,15 +1,9 @@
-// The site's stylesheets (src/styles), minified and inlined into each page so first paint needs no
-// stylesheet request. The sheets keep their exact source order: global (tokens, base, brand
-// components), utilities, products, motion, search, light theme, wide screens; docs pages add docs.css.
-import globalCss from "../styles/global.css?raw";
-import utilitiesCss from "../styles/tailwind-utilities.css?raw";
+// This site's own rules, minified; the brand's SiteShell inlines them after the theme (SITE_CSS). Order matters:
+// parts, products, the hero sweep, then the light theme.
+import { minifyCss } from "@pyrlyn/brand/landing/lib/minify.ts";
+import landingCss from "../styles/landing.css?raw";
 import productsCss from "../styles/products.css?raw";
 import motionCss from "../styles/motion.css?raw";
-import searchCss from "../styles/search.css?raw";
 import lightCss from "../styles/light.css?raw";
-import wideCss from "../styles/wide.css?raw";
-import docsCssRaw from "../styles/docs.css?raw";
-import { minifyCss } from "./minify.ts";
 
-export const SITE_CSS = minifyCss([globalCss, utilitiesCss, productsCss, motionCss, searchCss, lightCss, wideCss].join("\n"));
-export const DOCS_CSS = minifyCss(docsCssRaw);
+export const LANDING_CSS = minifyCss([landingCss, productsCss, motionCss, lightCss].join("\n"));

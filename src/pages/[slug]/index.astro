@@ -1,9 +1,16 @@
 ---
 // One product page.
+import Breadcrumb from "@pyrlyn/brand/landing/astro/Breadcrumb.astro";
+import Checklist from "@pyrlyn/brand/landing/astro/Checklist.astro";
+import Cta from "@pyrlyn/brand/landing/astro/Cta.astro";
+import FeatureCard from "@pyrlyn/brand/landing/astro/FeatureCard.astro";
+import Icon from "@pyrlyn/brand/landing/astro/Icon.astro";
+import LinkList from "@pyrlyn/brand/landing/astro/LinkList.astro";
+import SectionHead from "@pyrlyn/brand/landing/astro/SectionHead.astro";
+import Terminal from "@pyrlyn/brand/landing/astro/Terminal.astro";
+import { codeBlock } from "@pyrlyn/brand/landing/lib/code-block.ts";
 import Base from "../../layouts/Base.astro";
-import Icon from "../../components/Icon.astro";
 import Picture from "../../components/Picture.astro";
-import Terminal from "../../components/Terminal.astro";
 import CodeGraph from "../../components/CodeGraph.astro";
 import CoxScenes from "../../components/CoxScenes.astro";
 import FlowViz from "../../components/FlowViz.astro";
@@ -16,7 +23,7 @@ import { categoryFor, getTools, hasPro, proFor, statusFor, type Project } from "
 import { demoFromUsage, SHOWCASE } from "../../lib/data";
 import { docsHref, getProductDocs, productsWithDocs } from "../../lib/docs";
 import { HERO_ALT, HERO_CHIPS, ICON_SETS } from "../../lib/product-copy";
-import { codeBlock, parseFeatures, parseLinks, parseUsage, renderMd, splitSections } from "../../lib/sections";
+import { parseFeatures, parseLinks, parseUsage, renderMd, splitSections } from "../../lib/sections";
 import { textOf } from "../../lib/html";
 import { breadcrumbs, productDescription, productTitle, softwareApplication, sourceCode } from "../../lib/seo";
 import { BRAND, CAVEATS, FREE_HIGHLIGHTS, licenseFor, PRO_PRICE_NOTE, themeFor } from "../../lib/site";
@@ -35,7 +42,6 @@ const overview = renderMd(s["overview"] ?? "");
 const features = parseFeatures(s["features"]);
 const installHtml = renderMd(s["install"] ?? "");
 const usage = parseUsage(s["usage examples"] ?? s["usage"]);
-const links = parseLinks(s["links"]);
 const caveat = CAVEATS[slug];
 const lic = licenseFor(slug);
 const demo = SHOWCASE.demos[slug] ?? demoFromUsage(entry.rawTitle, usage.map((u) => u.code), entry.title);
@@ -44,6 +50,10 @@ const pro = proFor(entry);
 const withPro = hasPro(entry);
 const pd = productsWithDocs().includes(slug) ? getProductDocs(slug) : null;
 const gs = pd?.pages.find((p) => p.slug === "getting-started" && p.file === null);
+const links = [
+  ...(pd ? [{ href: docsHref(slug), label: `${entry.title} docs on this site · ${pd.pages.length} pages` }] : []),
+  ...parseLinks(s["links"]).map((l) => ({ ...l, external: true })),
+];
 const docsCta = pd ? (gs ? { href: docsHref(slug, gs.slug), label: "Get started" } : { href: docsHref(slug), label: "Read the docs" }) : null;
 // Products with their own landing (Mailune): same page, short copy, and the main CTAs go to that site.
 const standalone = standaloneSites(CFG)[slug];
@@ -65,7 +75,7 @@ const showcaseClass = slug === "rtok" ? "showcase" : slug === "cox" || flow ? "s
 <Base path={`/${slug}/`} title={pageTitle} description={pageDescription} theme={slug} accent={entry.accent} accent2={entry.accent2} accentLight={entry.accentLight} imageAlt={`${entry.title} — ${entry.tagline}`} jsonLd={jsonLd}>
 <section class="hero container" aria-labelledby="p-title">
 <div class="hero__copy">
-<nav class="breadcrumb" aria-label="Breadcrumb"><a href={url("/#catalog")}>Open source</a><span aria-hidden="true">/</span><span aria-current="page">{entry.title}</span></nav>
+<Breadcrumb links={[{ href: url("/#catalog"), label: "Open source" }]} here={entry.title} isPage />
 <div class="p-meta"><a href={url(`/#cat-${category.id}`)} class="badge badge--cat">{category.label}</a><span class="badge badge--version">{statusFor(entry)}</span><span class="badge badge--line">{lic.short}</span></div>
 <h1 class="p-title" id="p-title">{entry.title}<span>.</span></h1>
 <p class="lead">{entry.tagline}</p>
@@ -81,7 +91,7 @@ const showcaseClass = slug === "rtok" ? "showcase" : slug === "cox" || flow ? "s
 </section>
 
 <section class="section section--tight container" id="demo" aria-labelledby="demo-title">
-<header class="section__head"><p class="eyebrow">See it run</p><h2 class="h2" id="demo-title">{`${entry.title}, in the terminal.`}</h2></header>
+<SectionHead id="demo-title" eyebrow="See it run" title={`${entry.title}, in the terminal.`} />
 <div class={showcaseClass}>
 {slug === "rtok" && <Fragment><Terminal demo={demo} id={`${slug}-term`} /><CodeGraph /></Fragment>}
 {slug === "cox" && <Fragment><CoxScenes scenes={SHOWCASE.coxScenes} />{flow && <FlowViz flow={flow} />}</Fragment>}
@@ -90,55 +100,53 @@ const showcaseClass = slug === "rtok" ? "showcase" : slug === "cox" || flow ? "s
 </div>
 </section>
 
-{slug === "rtok" && <section class="section section--tight container" aria-labelledby="ctx-title"><header class="section__head"><p class="eyebrow">Reversible by design</p><h2 class="h2" id="ctx-title">Less context in. Nothing lost.</h2></header><TokenParticles /></section>}
+{slug === "rtok" && <section class="section section--tight container" aria-labelledby="ctx-title"><SectionHead id="ctx-title" eyebrow="Reversible by design" title="Less context in. Nothing lost." /><TokenParticles /></section>}
 
 <section class="section section--tight container" aria-labelledby="ov-title">
-<header class="section__head"><p class="eyebrow">Overview</p><h2 class="h2" id="ov-title">{`What ${entry.title} does.`}</h2></header>
+<SectionHead id="ov-title" eyebrow="Overview" title={`What ${entry.title} does.`} />
 <div class="prose" set:html={overview} />
 </section>
 
 <section class="section container" aria-labelledby="feat-title">
-<header class="section__head"><p class="eyebrow">Features</p><h2 class="h2" id="feat-title">Built for real workflows.</h2></header>
-<ul class="grid grid--3" role="list">{features.map((f, i) => <li class="card glass shine card--lift feature"><span class="icon" aria-hidden="true"><Icon name={icons[i % icons.length]} /></span><h3 class="h3">{f.name}</h3><p set:html={f.html} /></li>)}</ul>
+<SectionHead id="feat-title" eyebrow="Features" title="Built for real workflows." />
+<ul class="grid grid--3" role="list">{features.map((f, i) => <FeatureCard icon={icons[i % icons.length]} title={f.name} lift><Fragment set:html={f.html} /></FeatureCard>)}</ul>
 </section>
 
 <section class="section container" id="install" aria-labelledby="inst-title">
-<header class="section__head"><p class="eyebrow">Install</p><h2 class="h2" id="inst-title">Up and running in a minute.</h2></header>
+<SectionHead id="inst-title" eyebrow="Install" title="Up and running in a minute." />
 <div class="install-grid">
 <div class="card glass install-card"><h3 class="h3">Install</h3><div class="prose" set:html={installHtml} /></div>
 <div class="card glass install-card"><h3 class="h3">Usage</h3>{usage.slice(0, 1).map((g) => <Fragment><p set:html={g.caption} /><Fragment set:html={codeBlock(g.code, g.lang, stripTags(g.caption))} /></Fragment>)}<p class="muted small">More examples below.</p></div>
 </div>
 </section>
 
-{usage.length > 1 && <section class="section section--tight container" aria-labelledby="use-title"><header class="section__head"><p class="eyebrow">Usage examples</p><h2 class="h2" id="use-title">Real commands, straight from the docs.</h2></header><div class="usage">{usage.slice(1).map((g) => <div class="card glass"><p set:html={g.caption} /><Fragment set:html={codeBlock(g.code, g.lang, stripTags(g.caption))} /></div>)}</div></section>}
+{usage.length > 1 && <section class="section section--tight container" aria-labelledby="use-title"><SectionHead id="use-title" eyebrow="Usage examples" title="Real commands, straight from the docs." /><div class="usage">{usage.slice(1).map((g) => <div class="card glass"><p set:html={g.caption} /><Fragment set:html={codeBlock(g.code, g.lang, stripTags(g.caption))} /></div>)}</div></section>}
 
 <section class="section container" aria-labelledby="links-title">
-<header class="section__head"><p class="eyebrow">Links</p><h2 class="h2" id="links-title">Go deeper.</h2></header>
-<ul class="links" role="list">
-{pd && <li><a href={docsHref(slug)} class="glass shine">{`${entry.title} docs on this site · ${pd.pages.length} pages`}<span aria-hidden="true">→</span></a></li>}
-{links.map((l) => <li><a href={l.href} class="glass shine" rel="noopener">{l.label}<span aria-hidden="true">↗</span></a></li>)}
-</ul>
+<SectionHead id="links-title" eyebrow="Links" title="Go deeper." />
+<LinkList links={links} />
 <div class="license card glass"><h3 class="h3">License</h3><p class="muted small">{lic.lead || `You can use ${entry.title} under any of the following licenses, at your choice:`}</p><ol>{lic.items.map((l) => <li><span><strong>{l.name}</strong>{` — ${l.text}`}</span></li>)}</ol></div>
 </section>
 
 <section class="section section--tight container" id="pricing" aria-labelledby="pr-title" data-plans={livePlans ? slug : undefined} data-api={livePlans ? CFG.apiUrl : undefined}>
-<header class="section__head"><div class="section-flag"><p class="eyebrow">Pricing</p>{withPro && <span class="badge badge--placeholder" data-plans-placeholder="">Pro is a placeholder</span>}</div><h2 class="h2" id="pr-title">{withPro ? "Free forever. Pro when you need it." : `${entry.title} is free.`}</h2></header>
+<SectionHead id="pr-title" eyebrow="Pricing" title={withPro ? "Free forever. Pro when you need it." : `${entry.title} is free.`}>
+<Fragment slot="flag">{withPro && <span class="badge badge--placeholder" data-plans-placeholder="">Pro is a placeholder</span>}</Fragment>
+</SectionHead>
 {livePlans && <PlanTemplate tool={entry} />}
 <div class={withPro ? "grid pricing-pair grid--2" : "grid pricing-pair pricing-pair--free"} data-plans-grid="">
-<article class="card glass tier" aria-labelledby="t-free"><div class="tier__head"><h3 class="h3" id="t-free">Free · open source</h3><span class="badge badge--line">{lic.short}</span></div>{withPro ? <p class="price"><span class="price__num">$0</span><span class="muted small">forever</span></p> : <p class="price"><span class="price__num">Free</span><span class="muted small">no paid plans</span></p>}<ul class="checklist">{(FREE_HIGHLIGHTS[slug] ?? ["The full open-source tool"]).map((f) => <li><Icon name="check" size={16} />{` ${f}`}</li>)}</ul><a href="#install" class="btn btn--glass btn--block">Install free</a></article>
-{withPro && <article class="card glass tier tier--featured" aria-labelledby="t-pro"><div class="tier__head"><h3 class="h3" id="t-pro">{`${entry.title} Pro`}</h3><span class="badge badge--placeholder">Placeholder</span></div><p class="price"><span class="price__num"><span data-pro-price={slug}>{pro.price}</span>{"*"}</span><span class="muted small">per seat</span></p><ul class="checklist">{pro.features.map((f) => <li><Icon name="check" size={16} />{` ${f}`}</li>)}</ul><ProWishlist tool={entry} describedBy="t-pro-note" /><p class="muted small" id="t-pro-note">{`${PRO_PRICE_NOTE} Placeholder — the Pro wishlist is not open yet.`}</p></article>}
+<article class="card glass tier" aria-labelledby="t-free"><div class="tier__head"><h3 class="h3" id="t-free">Free · open source</h3><span class="badge badge--line">{lic.short}</span></div>{withPro ? <p class="price"><span class="price__num">$0</span><span class="muted small">forever</span></p> : <p class="price"><span class="price__num">Free</span><span class="muted small">no paid plans</span></p>}<Checklist items={FREE_HIGHLIGHTS[slug] ?? ["The full open-source tool"]} /><a href="#install" class="btn btn--glass btn--block">Install free</a></article>
+{withPro && <article class="card glass tier tier--featured" aria-labelledby="t-pro"><div class="tier__head"><h3 class="h3" id="t-pro">{`${entry.title} Pro`}</h3><span class="badge badge--placeholder">Placeholder</span></div><p class="price"><span class="price__num"><span data-pro-price={slug}>{pro.price}</span>{"*"}</span><span class="muted small">per seat</span></p><Checklist items={pro.features} /><ProWishlist tool={entry} describedBy="t-pro-note" /><p class="muted small" id="t-pro-note">{`${PRO_PRICE_NOTE} Placeholder — the Pro wishlist is not open yet.`}</p></article>}
 </div>
 </section>
 
 <section class="container" aria-labelledby="cta-title">
-<div class="cta cta--prop glass glass--thick tw:max-[959px]:grid-cols-[minmax(0,1fr)]">
-<Picture dir={theme.images} name="prop" widths={[400, 800]} sizes="360px" w={800} h={800} cls="cta__prop" />
-<div class="cta__copy"><h2 class="h2" id="cta-title">{standalone ? `See all of ${entry.title}.` : `Try ${entry.title} today.`}</h2><p class="muted">{standalone ? `Features, install, usage and plans live on the ${entry.title} site.` : "Free and open source. Star it, file an issue, or send a pull request."}</p></div>
-<div class="cta__actions">
+<Cta id="cta-title" title={standalone ? `See all of ${entry.title}.` : `Try ${entry.title} today.`} text={standalone ? `Features, install, usage and plans live on the ${entry.title} site.` : "Free and open source. Star it, file an issue, or send a pull request."}>
+<Picture slot="art" dir={theme.images} name="prop" widths={[400, 800]} sizes="360px" w={800} h={800} cls="cta__prop" />
+<Fragment slot="actions">
 {standalone && <a href={standalone} class="btn btn--glass btn--lg">{`Visit the ${entry.title} site `}<Icon name="arrow" size={18} /></a>}
 {docsCta && <a href={docsCta.href} class="btn btn--glass btn--lg">{`${docsCta.label} `}<Icon name="arrow" size={18} /></a>}
 <a href={entry.repo} class="btn btn--primary btn--lg tw:max-w-full tw:max-sm:whitespace-normal! tw:max-sm:py-2 tw:max-sm:text-center"><Icon name="github" size={18} />{" "}<span class="tw:min-w-0">{"github.com/"}<wbr>{"pyrlyn/"}<wbr>{slug}</span></a>
-</div>
-</div>
+</Fragment>
+</Cta>
 </section>
 </Base>

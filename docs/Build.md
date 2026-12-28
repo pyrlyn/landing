@@ -1,32 +1,32 @@
 ---
 title: Build
 tags:
-  - landings
+  - landing
   - guide
 ---
 
 # Build
 
-Tools are managed with [mise](https://mise.jdx.dev). There are three `mise.toml` files and each
-one covers only its own directory.
+Tools are managed with [mise](https://mise.jdx.dev). The versions and the minimum mise version are
+in [`mise.toml`](../mise.toml).
 
-| Directory | Tools | Used for |
-| --- | --- | --- |
-| Repository root | `cue` 0.18.0 | Generating and checking the workflows |
-| `landings/pyrlyn/` | Node 26.12.1, pnpm 12.15.0 | Building the Pyrlyn site |
-| `landings/mailune/` | Node 26.12.1, pnpm 12.15.0 | Building the Mailune site |
+| Tool | Used for |
+| --- | --- |
+| Node, pnpm | Building, testing and checking the site |
+| `cue` | Generating and checking the workflows |
 
-All three require mise `2026.11.14` or newer. Dependencies of a site are `astro` 7.4.13 and
-`marked` 18.4.0, with `@astrojs/ts-content-mapper`, `typescript` and `@types/node` for type
-checking. `astro check` does not support TypeScript 7; type checking runs `tsc` with the Astro
-content mapper instead. No token or secret is needed to build either site.
+The site depends on `astro`, `marked` and `@pyrlyn/brand`, with `@astrojs/ts-content-mapper`,
+`typescript` and `@types/node` for type checking; the versions are in
+[`package.json`](../package.json). `@pyrlyn/brand` is pinned to a commit of the public
+`pyrlyn/brand` repository. The Dockerfile repeats the Node and pnpm versions. `astro check` does not support TypeScript 7; type checking runs `tsc` with the Astro
+content mapper instead. No token or secret is needed to build the site.
 
 ## Site tasks
 
-Run these from `landings/pyrlyn/` or `landings/mailune/`. Both projects define the same tasks.
+Run these from the repository root.
 
 ```sh
-mise install        # Node and pnpm from mise.toml
+mise install        # Node, pnpm and cue from mise.toml
 mise run dev        # dev server with hot reload on http://localhost:4321
 mise run build      # pnpm install --frozen-lockfile, then build into build/site
 mise run preview    # build, then serve build/site on http://localhost:4321
@@ -36,7 +36,7 @@ mise run check      # build, then check the output
 mise run ci         # typecheck, test, build, check, in that order
 ```
 
-The same scripts exist in each `package.json` (`pnpm dev`, `pnpm build`, `pnpm preview`,
+The site scripts exist in `package.json` too (`pnpm dev`, `pnpm build`, `pnpm preview`,
 `pnpm typecheck`, `pnpm test`, `pnpm check`).
 
 ## Checks on the built site
@@ -59,10 +59,9 @@ The same scripts exist in each `package.json` (`pnpm dev`, `pnpm build`, `pnpm p
 ## CI configuration
 
 The workflows in `.github/workflows/` are generated from [`ci/cue/`](../ci/cue/). Never edit the
-YAML by hand. From the repository root:
+YAML by hand.
 
 ```sh
-mise install          # cue, from the root mise.toml
 mise run ci:gen       # rewrite the workflows from ci/cue
 mise run ci:check     # fail when a workflow differs from ci/cue
 ```
@@ -74,9 +73,9 @@ The shared rules and the generator come from [pyrlyn/ci](https://github.com/pyrl
 
 | Workflow | Trigger | Jobs |
 | --- | --- | --- |
-| `test.yml` | Push to `main`; a pull request, once | `config / cue`: `mise run ci:check`. `typecheck (<landing>)`, one per landing: `mise run typecheck`. `test (<landing>)`, one per landing: `mise run ci`, then `pnpm run build && pnpm run check` again with `API_URL=https://api.e2e.test`. |
-| `docker-build.yml` | `test.yml`, after the tests | `docker (<landing>)`, one per landing: build the image from `Dockerfile`, run `mise run build`, build the image from `docker/static/Dockerfile`. Images are not pushed. |
-| `lighthouse-nightly.yml` | 03:00 UTC daily, manual run | `config / cue`, then Lighthouse CI (`@lhci/cli@0.15.1`) on the Pyrlyn landing with `lighthouserc.mobile.json` and `lighthouserc.desktop.json`; reports are uploaded as an artifact. |
+| `test.yml` | Push to `main`; a pull request, once | `config / cue`: `mise run ci:check`. `typecheck`: `mise run typecheck`. `test`: `mise run ci`, then `pnpm run build && pnpm run check` again with `API_URL=https://api.e2e.test`. |
+| `docker-build.yml` | `test.yml`, after the tests | `docker`: build the image from `Dockerfile`, run `mise run build`, build the image from `docker/static/Dockerfile`. Images are not pushed. |
+| `lighthouse-nightly.yml` | 03:00 UTC daily, manual run | `config / cue`, then Lighthouse CI (`@lhci/cli@0.15.1`) with `lighthouserc.mobile.json` and `lighthouserc.desktop.json`; reports are uploaded as an artifact. |
 | `ci-command.yml` | A `/ci` comment on a pull request | Starts `test.yml` for the last commit of the pull request |
 
 `test.yml` runs in this order, and a failed job stops the rest: `config` and `typecheck`, then `test`,
@@ -84,11 +83,11 @@ then the Docker images. A pull request starts it once, when it is opened, reopen
 review; drafts and later pushes start nothing. Comment `/ci` or `run ci` on the pull request to run it
 for the last commit; this needs write access.
 
-Every job that builds a site runs inside `landings/<landing>/`, and every Docker build uses that
-directory (or its `build/site`) as the context. Nothing in CI or in the images reads the
-repository-root `docs/` folder or `.obsidian/`.
+Every job runs at the repository root. The site image uses the root as its build context and the
+static image uses `build/site`. Nothing in the build or in the images reads the `docs/` folder or
+`.obsidian/`.
 
-To run Lighthouse locally, from `landings/pyrlyn/`:
+To run Lighthouse locally:
 
 ```sh
 SITE_URL=https://pyrlyn.dev mise run build

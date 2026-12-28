@@ -1,6 +1,6 @@
 // rtok / ketch product visuals. Illustrative only. Reduced motion: final states, no timers;
 // the scroll-scrubbed ones render at p = 1.
-import { cssVar, idle, mq, passive, q, qa, qq, REDUCE_MOTION, reducedMotion, setStyle } from "./dom.ts";
+import { cssVar, idle, mq, passive, q, qa, qq, REDUCE_MOTION, reducedMotion, setStyle } from "@pyrlyn/brand/landing/scripts/dom.ts";
 
 /** One rAF-throttled scroll/resize loop shared by the scroll-scrubbed visuals (no scroll-jacking). */
 const scrubSubs: (() => void)[] = [];

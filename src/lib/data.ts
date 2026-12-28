@@ -14,7 +14,7 @@ export interface StripItem { label: string; cmd: string }
 export interface OverviewStep { title: string; text: string; cmd?: string }
 export interface Concept { eyebrow: string; title: string; body: string; code: string; lang: string; caption: string }
 export interface OverviewTable { eyebrow: string; title: string; head: string[]; rows: string[][] }
-export interface Notice { label: string; text: string; kind: string }
+export interface Notice { label: string; text: string; kind: "note" | "tip" | "important" | "warning" | "caution" }
 export interface Faq { q: string; a: string }
 export interface Overview {
   eyebrow: string; headline: string; lead: string; strip: StripItem[]; steps: OverviewStep[];
