@@ -2,7 +2,7 @@ package ci
 
 import shared "github.com/pyrlyn/ci/steps"
 
-_miseVersion: "2026.12.10"
+_miseVersion: "2026.12.14"
 
 // The steps every workflow shares.
 _commonSteps: {
