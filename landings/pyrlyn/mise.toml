@@ -3,7 +3,7 @@
 min_version = "2026.12.10"
 
 [tools]
-node = "26.15.0"
+node = "26.15.1"
 pnpm = "12.29.0"
 
 [tasks.install]
