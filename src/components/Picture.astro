@@ -1,0 +1,8 @@
+---
+// The brand's Picture with this site's image URL (SITE_BASE).
+import BrandPicture from "@pyrlyn/brand/landing/astro/Picture.astro";
+import type { ComponentProps } from "astro/types";
+import { url } from "../lib/config";
+type Props = Omit<ComponentProps<typeof BrandPicture>, "imagesUrl">;
+---
+<BrandPicture {...Astro.props} imagesUrl={url("/images")} />

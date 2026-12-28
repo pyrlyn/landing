@@ -1,0 +1,66 @@
+---
+// Docs overview per product.
+import Callout from "@pyrlyn/brand/landing/astro/Callout.astro";
+import CommandStrip from "@pyrlyn/brand/landing/astro/CommandStrip.astro";
+import FaqItem from "@pyrlyn/brand/landing/astro/FaqItem.astro";
+import LinkTiles from "@pyrlyn/brand/landing/astro/LinkTiles.astro";
+import NextCards from "@pyrlyn/brand/landing/astro/NextCards.astro";
+import SectionHead from "@pyrlyn/brand/landing/astro/SectionHead.astro";
+import StepRail from "@pyrlyn/brand/landing/astro/StepRail.astro";
+import { docCodeBlock } from "@pyrlyn/brand/landing/lib/code-block.ts";
+import DocsLayout from "../../../layouts/DocsLayout.astro";
+import { url } from "../../../lib/config";
+import { getTools, versionLabel, type Project } from "../../../lib/catalog";
+import { OVERVIEWS } from "../../../lib/data";
+import { docsHref, getProductDocs, productsWithDocs, type DocPage } from "../../../lib/docs";
+import { renderInline, renderMd } from "../../../lib/sections";
+import { docsIndexDescription, docsIndexTitle } from "../../../lib/seo";
+
+export async function getStaticPaths() {
+  const withDocs = new Set(productsWithDocs());
+  return (await getTools()).filter((t) => withDocs.has(t.id)).map((tool) => ({ params: { slug: tool.id }, props: { tool } }));
+}
+
+interface Props { tool: Project }
+const { tool } = Astro.props;
+const SHORT_SHA = 7;
+const pd = getProductDocs(tool.id);
+const o = OVERVIEWS[tool.id];
+const bySlug = new Map(pd.pages.map((p) => [p.slug, p]));
+const nextPages = (o?.next ?? []).map((s) => bySlug.get(s)).filter((p) => p !== undefined);
+const link = (p: DocPage) => ({ href: docsHref(tool.id, p.slug), label: p.navTitle, summary: p.summary });
+const first = pd.pages[0];
+const lead = o?.lead ?? tool.tagline;
+const shortSha = pd.source?.sha?.slice(0, SHORT_SHA);
+const description = docsIndexDescription(tool.title, tool.tagline, pd.pages.length, pd.groups.map((g) => g.label));
+const repo = pd.source?.repo ?? `pyrlyn/${tool.id}`;
+---
+<DocsLayout tool={tool} current={null} title={docsIndexTitle(tool.title)} description={description} headline={o?.headline ?? `${tool.title} documentation`} wide>
+<section class="dhero" aria-labelledby="dhero-title">
+<div class="dhero__copy">
+<p class="eyebrow">{o?.eyebrow ?? `${tool.title} documentation`}</p>
+<h1 class="dhero__title" id="dhero-title">{o?.headline ?? tool.tagline}</h1>
+<p class="lead" set:html={renderInline(lead)} />
+<div class="hero__ctas">{first && <a href={docsHref(tool.id, first.slug)} class="btn btn--primary btn--lg">{`Start with ${first.navTitle} `}<span aria-hidden="true">→</span></a>}<a href={url(`/${tool.id}/`)} class="btn btn--glass btn--lg">{`About ${tool.title}`}</a></div>
+<p class="dhero__src">{`${pd.pages.length} pages from `}<a href={`https://github.com/${repo}/tree/${pd.source?.ref ?? "main"}/docs`} rel="noopener"><code>{`${repo}/docs`}</code></a>{shortSha && <Fragment>{" at "}<code>{shortSha}</code></Fragment>}{`, ${versionLabel(tool)}`}</p>
+</div>
+{o && <CommandStrip label="Commands to get going" rows={o.strip} />}
+</section>
+{o && (
+<Fragment>
+<section class="dsec" aria-labelledby="how-title"><SectionHead id="how-title" eyebrow="How it works" title="From install to first result." /><StepRail steps={o.steps.map((s) => ({ title: s.title, html: renderInline(s.text), cmd: s.cmd }))} /></section>
+<section class="dsec split" aria-labelledby="concept-title"><div class="split__copy"><p class="eyebrow">{o.concept.eyebrow}</p><h2 class="h2" id="concept-title">{o.concept.title}</h2><div class="prose prose--tight" set:html={renderMd(o.concept.body)} /></div><figure class="split__code glass"><Fragment set:html={docCodeBlock(o.concept.code, o.concept.lang)} /><figcaption>{o.concept.caption}</figcaption></figure></section>
+</Fragment>
+)}
+<section class="dsec" aria-labelledby="paths-title">
+<SectionHead id="paths-title" eyebrow="Paths into the docs" title="Pick where to go next." />
+<LinkTiles groups={pd.groups.map((g) => ({ label: g.label, links: g.pages.map(link) }))} />
+</section>
+{o && (
+<Fragment>
+<section class="dsec duo" aria-labelledby="table-title"><div class="duo__table"><p class="eyebrow">{o.table.eyebrow}</p><h2 class="h3 duo__title" id="table-title">{o.table.title}</h2><div class="table-wrap" tabindex="0" role="region" aria-labelledby="table-title"><table><thead><tr><th scope="col">{o.table.head[0]}</th><th scope="col">{o.table.head[1]}</th></tr></thead><tbody>{o.table.rows.map((r) => <tr><td set:html={renderInline(r[0])} /><td set:html={renderInline(r[1])} /></tr>)}</tbody></table></div></div><Callout kind={o.notice.kind} label={o.notice.label} class="duo__notice"><Fragment set:html={renderInline(o.notice.text)} /></Callout></section>
+<section class="dsec" aria-labelledby="faq-title"><SectionHead id="faq-title" eyebrow="Questions the docs answer" title="Good to know." /><div class="faq faq--docs">{o.faq.map((f) => <FaqItem question={f.q}><p set:html={renderInline(f.a)} /></FaqItem>)}</div></section>
+</Fragment>
+)}
+{nextPages.length > 0 && <section class="dsec" aria-labelledby="next-title"><SectionHead id="next-title" eyebrow="Next steps" title="Read these first." /><NextCards links={nextPages.map(link)} /></section>}
+</DocsLayout>

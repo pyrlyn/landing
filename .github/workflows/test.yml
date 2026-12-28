@@ -36,22 +36,13 @@ jobs:
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   typecheck:
-    strategy:
-      fail-fast: true
-      matrix:
-        landing:
-          - pyrlyn
-          - mailune
-    name: typecheck (${{ matrix.landing }})
+    name: typecheck
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       actions: write
-    defaults:
-      run:
-        working-directory: landings/${{ matrix.landing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,27 +50,17 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: "2026.12.14"
-          working_directory: landings/${{ matrix.landing }}
       - name: Type-check
         run: mise run typecheck
       - if: failure()
         uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   test:
-    strategy:
-      fail-fast: true
-      matrix:
-        landing:
-          - pyrlyn
-          - mailune
-    name: test (${{ matrix.landing }})
+    name: test
     needs:
       - config
       - typecheck
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: landings/${{ matrix.landing }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,7 +68,6 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: "2026.12.14"
-          working_directory: landings/${{ matrix.landing }}
       - name: Type-check, unit tests, build, output checks
         run: mise run ci
       - name: Build and check with a stub API_URL (plans widget)

@@ -1,0 +1,17 @@
+---
+// Support: a static form that opens a prefilled GitHub issue in pyrlyn/support.
+import SupportForm from "@pyrlyn/brand/landing/astro/SupportForm.astro";
+import { SUPPORT_CSS } from "@pyrlyn/brand/landing/lib/css.ts";
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/config";
+---
+<Base path="/support" title="Support | Pyrlyn" description="Get help with Pyrlyn tools: write your message here and it opens a prefilled GitHub issue in the pyrlyn organization." theme="home" extraCss={SUPPORT_CSS}>
+<section class="section container" aria-labelledby="support-title">
+<div class="prose">
+<h1 id="support-title">Support</h1>
+<p>Questions, bugs or ideas? Write them below. Sending opens a prefilled public issue on GitHub (you need a GitHub account); nothing is stored on this site.</p>
+<SupportForm action="https://github.com/pyrlyn/support/issues/new" />
+<p>{"Existing requests: "}<a href="https://github.com/pyrlyn/support/issues">pyrlyn/support issues</a>{". For a bug in one tool, you can also open an issue in its own repository, for example "}<a href="https://github.com/pyrlyn/rtok/issues">pyrlyn/rtok</a>{". All repositories: "}<a href="https://github.com/pyrlyn">github.com/pyrlyn</a>{". Common questions: "}<a href={url("/#faq")}>FAQ</a>{"."}</p>
+</div>
+</section>
+</Base>

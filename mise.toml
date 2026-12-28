@@ -1,9 +1,50 @@
-# Repository-level tooling. Each landing has its own mise.toml (node, pnpm) and does not use this one for its build.
+# Toolchain for the site and for the CI config: `mise install`, then `mise run build` (see README.md).
 
 min_version = "2026.12.14"
 
 [tools]
+node = "26.15.1"
+pnpm = "12.30.1"
 cue = "0.18.1"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
+
+[tasks.install]
+description = "Install the npm dependencies from pnpm-lock.yaml"
+run = "pnpm install --frozen-lockfile"
+
+[tasks.build]
+description = "Build the static site into build/site"
+depends = ["install"]
+run = "pnpm run build"
+
+[tasks.dev]
+description = "Dev server with hot reload on http://localhost:4321"
+depends = ["install"]
+run = "pnpm run dev"
+
+[tasks.preview]
+description = "Serve the built site on http://localhost:4321"
+depends = ["build"]
+run = "pnpm run preview"
+
+[tasks.typecheck]
+description = "Type-check .astro and .ts files (tsc with @astrojs/ts-content-mapper)"
+depends = ["install"]
+run = "pnpm run typecheck"
+
+[tasks.test]
+description = "Unit tests (node --test)"
+depends = ["install"]
+run = "pnpm run test"
+
+[tasks.check]
+description = "Build, then check the output (links, SEO, no Markdown parser in client JS)"
+depends = ["build"]
+run = "pnpm run check"
+
+[tasks.ci]
+description = "Everything CI runs, in order: type-check, unit tests, build, output checks"
+depends = ["install"]
+run = ["pnpm run typecheck", "pnpm run test", "pnpm run build", "pnpm run check"]
 
 # CI config (ci/cue). The workflows in .github/workflows are generated from CUE.
 [tasks."ci:gen"]

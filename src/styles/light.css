@@ -1,0 +1,95 @@
+/* Light theme of this site's own parts. */
+html[data-mode="light"] .intro-gl {
+  mix-blend-mode: normal;
+}
+html[data-mode="light"] .particles__stage {
+  --fg: #eef1f6;
+  --fg-strong: #ffffff;
+  --muted: #a4adbb;
+  --subtle: #8a94a5;
+  --accent: var(--accent-dark);
+  --hairline: rgb(255 255 255 / .1);
+  --hairline-strong: rgb(255 255 255 / .18);
+  color: var(--fg);
+  background: #0d1220;
+}
+html[data-mode="light"] .scenes__tabs {
+  background: rgb(10 20 35 / .06);
+}
+html[data-mode="light"] :is(.ring__title span, .ring__foot) {
+  color: color-mix(in oklch, var(--card-accent) 50%, #0b1220);
+}
+html[data-mode="light"] .ring__card {
+  background: radial-gradient(80% 60% at 50% 0%, color-mix(in oklch, var(--card-accent) 14%, transparent), transparent 70%), #ffffff;
+  box-shadow: var(--shadow-3), 0 0 0 1px color-mix(in oklch, var(--card-accent) 25%, transparent);
+}
+html[data-mode="light"] .ring__card {
+  background: radial-gradient(80% 60% at 50% 0%, color-mix(in oklch, var(--card-accent) 12%, #ffffff), #ffffff 70%), #ffffff;
+  box-shadow: 0 0 0 1px rgb(10 20 35 / .14), 0 1px 2px rgb(15 25 40 / .08), 0 14px 32px -12px rgb(15 25 40 / .28);
+}
+html[data-mode="light"] .ring__item:not(.is-active) .ring__face {
+  opacity: 1;
+  filter: saturate(.75) brightness(.95);
+  scale: .94;
+}
+html[data-mode="light"] .ring__item.is-active .ring__card {
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--card-accent) 45%, rgb(10 20 35 / .2)), 0 2px 4px rgb(15 25 40 / .08), 0 22px 44px -14px rgb(15 25 40 / .38);
+}
+html[data-mode="light"] .ring__btn {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(10 20 35 / .14), var(--shadow-1);
+}
+html[data-mode="light"] .ring__art {
+  mix-blend-mode: normal;
+  width: 132px;
+  margin: var(--s-2) auto var(--s-3);
+  filter: invert(1) hue-rotate(180deg) saturate(.9) brightness(1.04);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+}
+html[data-mode="light"] .stage--ring .stage__art {
+  display: none;
+}
+html[data-mode="light"] .stage--ring::before {
+  content: "";
+  position: absolute;
+  inset: 4% -8% 0 -8%;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--accent) 12%, transparent), transparent 100%);
+}
+html[data-mode="light"] .ring__item:not(.is-active) .ring__card {
+  box-shadow: 0 0 0 1px rgb(10 20 35 / .12), 0 6px 14px -8px rgb(15 25 40 / .22);
+}
+html[data-mode="light"] :is(.route__chip, .scenes.is-ready .scenes__panel .term) {
+  background: #ffffff;
+}
+html[data-mode="light"] .scenes.is-ready .scenes__panel .term {
+  background: #0d1220;
+}
+html[data-mode="light"] .bitset__grid {
+  background: rgb(10 20 35 / .04);
+}
+html[data-mode="light"] .scenes__tabs {
+  box-shadow: inset 0 0 0 1px rgb(10 20 35 / .1);
+}
+html[data-mode="light"][data-theme="bindsmith"] {
+  --bs-container: #f6e6d3;
+  --bs-secondary-container: #d9edf9;
+}
+html[data-mode="light"][data-theme="bindsmith"] .eyebrow {
+  color: #5a3410;
+}
+html[data-mode="light"][data-theme="bindsmith"] :is(.feature, .install-card) {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgb(10 20 35 / .1), var(--shadow-1);
+}
+html[data-mode="light"][data-theme="bindsmith"] .dnav__item[aria-current="page"] {
+  color: #0d3a57;
+}
+html[data-mode="light"] .bs-chips__row b {
+  box-shadow: inset 0 0 0 1px rgb(10 20 35 / .2);
+}
+html[data-mode="light"] .bs-chips__row b:first-child {
+  color: #0d3a57;
+}

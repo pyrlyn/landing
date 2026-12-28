@@ -6,10 +6,6 @@ import (
 	shared "github.com/pyrlyn/ci/steps"
 )
 
-// The landing the audit runs against; its own toolchain (node, pnpm) comes from its mise.toml.
-_lighthouseDir:     "landings/\(_lighthouseLanding)"
-_lighthouseLanding: "pyrlyn"
-
 // Pinned Lighthouse CI CLI. Only CI runs it (npx); it is not a project dependency.
 _lhciVersion: "0.15.1"
 _lhciCmd:     "npx --yes --ignore-scripts @lhci/cli@\(_lhciVersion) autorun"
@@ -45,31 +41,28 @@ workflows: "lighthouse-nightly": {
 			"timeout-minutes": _timeouts.lighthouse
 			steps: [
 				{name: "Checkout", uses: shared.#Actions.checkout.ref, with: "persist-credentials": "false"},
-				{name: "Set up mise (node, pnpm)", uses: shared.#Actions.mise.ref, with: {version: _miseVersion, "working_directory": _lighthouseDir}},
+				_commonSteps.mise,
 				{
 					name: "Build site"
 					// Production build env, served from the root so the audited URLs are /, /rtok/, /rtok/docs/.
-					env:                 {SITE_URL: "https://pyrlyn.dev", SITE_BASE: "/"}
-					"working-directory": _lighthouseDir
-					run:                 "mise run build"
+					env: {SITE_URL: "https://pyrlyn.dev", SITE_BASE: "/"}
+					run: "mise run build"
 				},
 				{
-					name:                "Lighthouse (mobile)"
-					"working-directory": _lighthouseDir
-					run:                 "\(_lhciCmd) --config=lighthouserc.mobile.json"
+					name: "Lighthouse (mobile)"
+					run:  "\(_lhciCmd) --config=lighthouserc.mobile.json"
 				},
 				{
-					name:                "Lighthouse (desktop)"
-					"working-directory": _lighthouseDir
-					run:                 "\(_lhciCmd) --config=lighthouserc.desktop.json"
-					if:                  "${{ !cancelled() }}"
+					name: "Lighthouse (desktop)"
+					run:  "\(_lhciCmd) --config=lighthouserc.desktop.json"
+					if:   "${{ !cancelled() }}"
 				},
 				{
 					name: "Upload Lighthouse reports"
 					uses: shared.#Actions.uploadArtifact.ref
 					with: {
 						name:                "lighthouse-reports"
-						path:                "\(_lighthouseDir)/.lighthouseci/"
+						path:                ".lighthouseci/"
 						"if-no-files-found": "warn"
 						"retention-days":    "14"
 						// .lighthouseci is a dot-directory; upload-artifact skips hidden files by default.

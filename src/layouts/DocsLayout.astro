@@ -1,0 +1,47 @@
+---
+// Docs shell: sticky docs nav, centred column, optional TOC and prev/next.
+import DocsNav from "@pyrlyn/brand/landing/astro/DocsNav.astro";
+import DocsPage from "@pyrlyn/brand/landing/astro/DocsPage.astro";
+import { DOCS_CSS } from "@pyrlyn/brand/landing/lib/css.ts";
+import Base from "./Base.astro";
+import { abs } from "../lib/config";
+import { accentsFor, type Project } from "../lib/catalog";
+import { docsHref, getProductDocs, type TocEntry } from "../lib/docs";
+import { breadcrumbs, clip, techArticle } from "../lib/seo";
+import { BRAND } from "../lib/site";
+
+interface Props {
+  tool: Project;
+  /** Slug of the current page, null on the docs overview. */
+  current: string | null;
+  title: string;
+  description: string;
+  toc?: TocEntry[];
+  wide?: boolean;
+  headline?: string;
+  section?: string;
+  sourceUrl?: string | null;
+}
+const META_DESCRIPTION_MAX = 160;
+const { tool, current, title, description, toc = [], wide = false, headline, section, sourceUrl = null } = Astro.props;
+const pd = getProductDocs(tool.id);
+const a = accentsFor(tool);
+const link = (slug: string | null, label: string) => ({ href: docsHref(tool.id, slug ?? undefined), label });
+const order = [link(null, "Overview"), ...pd.pages.map((p) => link(p.slug, p.navTitle))];
+const href = docsHref(tool.id, current ?? undefined);
+const idx = order.findIndex((l) => l.href === href);
+const prev = idx > 0 ? order[idx - 1] : null;
+const next = idx >= 0 && idx < order.length - 1 ? order[idx + 1] : null;
+const path = current !== null ? `/${tool.id}/docs/${current}/` : `/${tool.id}/docs/`;
+const pageUrl = abs(path);
+const metaDescription = clip(description, META_DESCRIPTION_MAX);
+const crumbs: [string, string][] = [[BRAND, abs("/")], [tool.title, abs(`/${tool.id}/`)], [`${tool.title} docs`, abs(`/${tool.id}/docs/`)]];
+if (current !== null) crumbs.push([order[idx]?.label ?? title, pageUrl]);
+const jsonLd = [techArticle(tool, headline ?? title, metaDescription, pageUrl, sourceUrl, section ?? null), breadcrumbs(crumbs)];
+const sections = toc.filter((t) => t.depth === 2);
+const groups = pd.groups.map((g) => ({ label: g.label, pages: g.pages.map((p) => link(p.slug, p.navTitle)) }));
+---
+<Base path={path} title={title} description={metaDescription} theme={tool.id} accent={a.accent} accent2={a.accent2} accentLight={a.accentLight} ogType="article" imageAlt={`${tool.title} — ${tool.tagline}`} jsonLd={jsonLd} extraCss={DOCS_CSS}>
+<DocsNav title={tool.title} home={docsHref(tool.id)} groups={groups} current={href} />
+<DocsPage sections={sections} wide={wide} prev={prev} next={next}><slot /></DocsPage>
+</Base>

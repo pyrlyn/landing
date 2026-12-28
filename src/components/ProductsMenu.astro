@@ -1,0 +1,18 @@
+---
+// The brand's header menu filled with the catalog.
+import Menu from "@pyrlyn/brand/landing/astro/Menu.astro";
+import { url } from "../lib/config";
+import { groupByCategory, proLabelHtml, versionLabel, type Project } from "../lib/catalog";
+import { PRO_PRICE_NOTE } from "../lib/site";
+interface Props { tools: Project[]; current?: Project }
+const { tools, current } = Astro.props;
+const MARK_LETTERS = 2;
+const groups = groupByCategory(tools).map((g) => ({
+  label: g.category.label,
+  items: g.tools.map((x) => ({
+    href: url(`/${x.id}/`), title: x.title, text: x.tagline, accent: x.accent,
+    mark: x.rawTitle.slice(0, MARK_LETTERS), version: versionLabel(x), priceHtml: proLabelHtml(x), current: x === current,
+  })),
+}));
+---
+<Menu label="Products" current={current?.title} heading={`All products · ${tools.length}`} groups={groups} foot={{ href: url("/#catalog"), label: "Browse the catalog →", note: PRO_PRICE_NOTE }} />

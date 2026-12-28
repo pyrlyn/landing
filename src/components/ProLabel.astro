@@ -1,0 +1,7 @@
+---
+// "Free · Pro $X*" or "Free".
+import { proLabelHtml, type Project } from "../lib/catalog";
+interface Props { tool: Project }
+const { tool } = Astro.props;
+---
+<Fragment set:html={proLabelHtml(tool)} />

@@ -1,0 +1,32 @@
+---
+// Team: one group photo with numbered pins and a numbered caption of avatars (motion in the site script).
+import TeamPhoto from "@pyrlyn/brand/landing/astro/TeamPhoto.astro";
+import { TEAM_CSS } from "@pyrlyn/brand/landing/lib/css.ts";
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/config";
+
+interface TeamMember { name: string; role: string; avatar: string; x: number; y: number; lead?: boolean }
+// Pin positions are percentages of the photo (head centers). Robot names are invented; no affiliation implied.
+const TEAM: TeamMember[] = [
+  { name: "Gronk Halvorsen", role: "Engineering · says the quiet part out loud", avatar: "grok", x: 10.9, y: 14.0 },
+  { name: "Claudette Ambergris", role: "Docs & product · writes the long answer", avatar: "claude", x: 27.0, y: 14.0 },
+  { name: "Ivan Tuhai", role: "Founder · the only one with a face", avatar: "ivan", x: 51.5, y: 17.0, lead: true },
+  { name: "Geppetto Tran", role: "Tooling · autocompletes your sentences", avatar: "gpt", x: 59.8, y: 14.0 },
+  { name: "Gemma Starling", role: "Design · thinks in gradients and grids", avatar: "gemini", x: 75.0, y: 14.0 },
+  { name: "Kimball Moonshot", role: "Research · reads the whole repo before lunch", avatar: "kimi", x: 89.6, y: 14.0 },
+];
+const TEAM_ALT = "Group photo of the Pyrlyn team in a dark studio: founder Ivan Tuhai in a charcoal sweater, third from left, among five robot teammates in casual clothes with abstract AI-style heads: a black sphere with a white ring and slash, a terracotta rounded square with a cream starburst, a sage sphere with a white knot, a glass sphere with a rainbow four-point star, and a black sphere with a white K-like glyph and a blue dot.";
+const members = TEAM.map(({ avatar, ...m }) => ({
+  ...m,
+  avatar: { src: url(`/team/avatar-${avatar}.jpg`), alt: m.lead ? `Portrait of ${m.name}` : `Robot head of ${m.name}` },
+  link: m.lead ? { href: "https://listepo.dev", label: "listepo.dev" } : undefined,
+}));
+---
+<Base path="/team" title="Team · Pyrlyn" description="The people behind Pyrlyn: founder Ivan Tuhai and five very fast AI colleagues building Rtok and other developer tools." theme="home" extraCss={TEAM_CSS}>
+<section class="container team-hero" aria-labelledby="team-title"><div class="team-hero__inner"><p class="team-hero__eyebrow">Team</p><h1 class="display" id="team-title">The people behind the tools.</h1><p class="lead">One human, five very fast colleagues. We build developer tools for people who work alongside AI — and only one of us needs coffee.</p></div></section>
+<section class="container team" aria-label="Team photo">
+<TeamPhoto photo={{ src: url("/team/team-photo.jpg"), alt: TEAM_ALT }} members={members} />
+<p class="team__note">Ivan is real. His five teammates’ names and faces are invented; the heads only evoke AI assistants we work with, and imply no affiliation or endorsement.</p>
+<p class="team__note">{"Ivan on GitHub: "}<a href="https://github.com/listepo">listepo</a>{". Need help? See "}<a href={url("/support")}>Support</a>{"."}</p>
+</section>
+</Base>

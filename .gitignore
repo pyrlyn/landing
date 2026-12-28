@@ -1,3 +1,9 @@
+/build/
+/node_modules/
+/.astro/
+/.lighthouseci/
+.env
+.env.local
 .DS_Store
 .idea/
 *.iml

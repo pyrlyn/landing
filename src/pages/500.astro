@@ -1,0 +1,9 @@
+---
+// Server-error page (also written as 50x.html).
+import ErrorPage from "@pyrlyn/brand/landing/astro/ErrorPage.astro";
+import Base from "../layouts/Base.astro";
+import { url } from "../lib/config";
+---
+<Base path="/500" title="Server error · Pyrlyn" description="Something went wrong on our side." theme="home" noindex bare>
+<ErrorPage code={500} title="Something went wrong." text="It's on our side. Please try again in a moment." home={url("/")} />
+</Base>

@@ -1,0 +1,97 @@
+---
+// The brand's page shell with this site's data: catalog menu, links, SEO defaults, analytics and scripts.
+import Footer from "@pyrlyn/brand/landing/astro/Footer.astro";
+import Header from "@pyrlyn/brand/landing/astro/Header.astro";
+import Search from "@pyrlyn/brand/landing/astro/Search.astro";
+import SiteShell from "@pyrlyn/brand/landing/astro/SiteShell.astro";
+import ProductsMenu from "../components/ProductsMenu.astro";
+import { analyticsEnabled, analyticsScript } from "../lib/analytics";
+import { abs, algoliaEnabled, CFG, url } from "../lib/config";
+import { byId, getTools } from "../lib/catalog";
+import { LANDING_CSS } from "../lib/css";
+import { graph, orgId, organization, type JsonLd } from "../lib/seo";
+import { BRAND, themeFor } from "../lib/site";
+
+interface Props {
+  /** Site path of the page, e.g. "/" or "/rtok/docs/". */
+  path: string;
+  title: string;
+  description: string;
+  theme: string;
+  accent?: string;
+  accent2?: string;
+  accentLight?: string;
+  /** Open Graph type: "website" (default) or "article" for docs pages. */
+  ogType?: string;
+  /** Alt text for the share card, when the card's text is known. */
+  imageAlt?: string;
+  /** schema.org nodes for this page, emitted as one JSON-LD graph. */
+  jsonLd?: JsonLd[];
+  /** Keep the page out of search results and skip the canonical link (error pages). */
+  noindex?: boolean;
+  analytics?: boolean;
+  /** Error pages: no site header or footer. */
+  bare?: boolean;
+  /** Extra page CSS (docs.css, page styles). */
+  extraCss?: string;
+}
+
+const GITHUB_ORG = "https://github.com/pyrlyn";
+
+const { path, title, description, theme: themeKey, ogType, imageAlt, jsonLd = [], noindex = false, analytics = true, bare = false, extraCss = "" } = Astro.props;
+const base = themeFor(themeKey);
+const theme = {
+  key: themeKey,
+  accent: Astro.props.accent ?? base.accent,
+  accent2: Astro.props.accent2 ?? base.accent2,
+  accentLight: Astro.props.accentLight ?? base.accentLight,
+  bg: base.bg,
+};
+const tools = await getTools();
+const current = byId(tools, themeKey);
+const hasOrg = jsonLd.some((n) => n["@id"] === orgId());
+const nodes = noindex || hasOrg ? jsonLd : [organization(), ...jsonLd];
+const algolia = algoliaEnabled(CFG) ? { appId: CFG.algoliaAppId, searchKey: CFG.algoliaSearchKey, index: CFG.algoliaIndex } : null;
+const inDocs = /\/docs(\/|$)/.test(path);
+const PRICING = { href: url("/#pricing"), label: "Pricing" };
+const FAQ = { href: url("/#faq"), label: "FAQ" };
+const headerLinks = [{ href: url("/#how"), label: "How it works" }, PRICING, FAQ];
+const footerLinks = [
+  ...tools.map((x) => ({ href: url(`/${x.id}/`), label: x.title })),
+  PRICING, FAQ,
+  { href: GITHUB_ORG, label: "GitHub" },
+  { href: url("/team"), label: "Team" },
+  { href: url("/support"), label: "Support" },
+];
+---
+<SiteShell
+  title={title}
+  description={description}
+  siteName={BRAND}
+  theme={theme}
+  canonical={abs(`${path.replace(/\/+$/, "")}/`)}
+  noindex={noindex}
+  ogType={ogType}
+  ogImage={abs(`/images/${base.images}/og.jpg`)}
+  ogImageAlt={imageAlt}
+  jsonLd={nodes.length > 0 ? graph(nodes) : undefined}
+  faviconUrl={url("/pyrlyn")}
+  sitemap={url("/sitemap-index.xml")}
+  still={inDocs}
+  css={LANDING_CSS + extraCss}
+>
+<Fragment slot="head">{analytics && analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}</Fragment>
+<Fragment slot="header">
+{!bare && (
+<Header home={url("/")} links={headerLinks} github={{ href: current?.repo ?? GITHUB_ORG, label: `${current?.title ?? BRAND} on GitHub` }} cta={{ href: url("/#catalog"), label: "Browse tools", icon: "app" }} collapse={current !== undefined}>
+<ProductsMenu slot="menu" tools={tools} current={current} />
+<Search slot="search" algolia={algolia} />
+</Header>
+)}
+</Fragment>
+<slot />
+<Fragment slot="footer">
+{!bare && <Footer home={url("/")} links={footerLinks}>A storefront for AI developer tools. Every tool has a free open-source edition; Pro features shown on this site are placeholders, and so are Pro prices the backend does not list yet. Product facts come from each tool’s own README, docs and site copy.</Footer>}
+</Fragment>
+<Fragment slot="scripts"><script src="../scripts/site.ts"></script></Fragment>
+</SiteShell>

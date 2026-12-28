@@ -1,0 +1,15 @@
+/* Canvas of the hero light sweep (scripts/intro.ts). */
+.intro-gl {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-gl {
+    display: none;
+  }
+}
