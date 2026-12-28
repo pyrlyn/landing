@@ -17,7 +17,7 @@
     "check": "node --experimental-strip-types scripts/check-site.ts"
   },
   "dependencies": {
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "marked": "18.4.2"
   },
   "devDependencies": {
