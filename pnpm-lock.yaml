@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@pyrlyn/brand':
-        specifier: github:pyrlyn/brand#6a5d735f539c91c3b6030967d19db684dce55ca1
-        version: https://codeload.github.com/pyrlyn/brand/tar.gz/6a5d735f539c91c3b6030967d19db684dce55ca1
+        specifier: github:pyrlyn/brand#5eac5cbdbb9a79793592066e932af50b17802832
+        version: https://codeload.github.com/pyrlyn/brand/tar.gz/5eac5cbdbb9a79793592066e932af50b17802832
       astro:
         specifier: 7.5.2
         version: 7.5.2(@types/node@26.6.12)(yaml@2.9.1)
@@ -604,8 +604,8 @@ packages:
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
-  '@pyrlyn/brand@https://codeload.github.com/pyrlyn/brand/tar.gz/6a5d735f539c91c3b6030967d19db684dce55ca1':
-    resolution: {gitHosted: true, integrity: sha512-m67XC6x1rLwNhaU4ae+mz94YWyJT9KzzymqRc2G5VOFFnilUtf1XE2mNO4fIf0x8XVFIqWL0CVLWewKz41qWMg==, tarball: https://codeload.github.com/pyrlyn/brand/tar.gz/6a5d735f539c91c3b6030967d19db684dce55ca1}
+  '@pyrlyn/brand@https://codeload.github.com/pyrlyn/brand/tar.gz/5eac5cbdbb9a79793592066e932af50b17802832':
+    resolution: {gitHosted: true, integrity: sha512-FQin6VINnYT6B+/PdrIbYYkWrBwHfrYnLolBrt2N0KutWO2zWMTPUmSEi40L5bIfv+JkK9b/KItiUzk+TUy46A==, tarball: https://codeload.github.com/pyrlyn/brand/tar.gz/5eac5cbdbb9a79793592066e932af50b17802832}
     version: 0.6.0
     engines: {node: '>=18'}
     hasBin: true
@@ -2080,7 +2080,7 @@ snapshots:
 
   '@oxc-project/types@0.163.0': {}
 
-  '@pyrlyn/brand@https://codeload.github.com/pyrlyn/brand/tar.gz/6a5d735f539c91c3b6030967d19db684dce55ca1': {}
+  '@pyrlyn/brand@https://codeload.github.com/pyrlyn/brand/tar.gz/5eac5cbdbb9a79793592066e932af50b17802832': {}
 
   '@rolldown/binding-android-arm-eabi@1.4.0':
     optional: true

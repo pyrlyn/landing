@@ -17,7 +17,7 @@
     "check": "node --experimental-strip-types scripts/check-site.ts"
   },
   "dependencies": {
-    "@pyrlyn/brand": "github:pyrlyn/brand#6a5d735f539c91c3b6030967d19db684dce55ca1",
+    "@pyrlyn/brand": "github:pyrlyn/brand#5eac5cbdbb9a79793592066e932af50b17802832",
     "astro": "7.5.2",
     "marked": "18.4.2"
   },
