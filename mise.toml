@@ -3,7 +3,7 @@
 min_version = "2026.12.14"
 
 [tools]
-cue = "0.18.0"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
+cue = "0.18.1"  # CUE CLI: ci/cue -> .github/workflows/*.yml (`mise run ci:gen`)
 
 # CI config (ci/cue). The workflows in .github/workflows are generated from CUE.
 [tasks."ci:gen"]
