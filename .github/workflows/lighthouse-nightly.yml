@@ -20,7 +20,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "2026.12.10"
+          version: "2026.12.14"
       - name: Generated workflows match ci/cue
         run: mise run ci:check
   lighthouse:
@@ -37,7 +37,7 @@ jobs:
       - name: Set up mise (node, pnpm)
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: "2026.12.10"
+          version: "2026.12.14"
           working_directory: landings/pyrlyn
       - name: Build site
         env:
