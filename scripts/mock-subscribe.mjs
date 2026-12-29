@@ -6,30 +6,56 @@
 //   - rate@example.com -> 429 { error: "..." }
 //   - slow@example.com -> 1200ms delay, then 200
 import http from "node:http";
+import { isValidEmail } from "../src/lib/email.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? "127.0.0.1";
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Optional comma-separated list of additional origins, for a local preview served from another host.
+const EXTRA_ORIGINS = new Set((process.env.MOCK_ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** @param {string} origin */
+function allowedOrigin(origin) {
+  if (EXTRA_ORIGINS.has(origin)) return true;
+  try {
+    const u = new URL(origin);
+    return u.protocol === "http:" && LOCAL_HOSTS.has(u.hostname) && u.origin === origin;
+  } catch {
+    return false;
+  }
+}
+
+/** @type {WeakMap<object, Record<string, string>>} */
+const corsByResponse = new WeakMap();
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    ...corsByResponse.get(res),
     "Content-Length": Buffer.byteLength(body),
   });
   res.end(body);
 }
 
 const server = http.createServer((req, res) => {
+  const origin = req.headers.origin;
+  /** @type {Record<string, string>} */
+  const cors = { Vary: "Origin" };
+  corsByResponse.set(res, cors);
+  if (origin !== undefined) {
+    if (!allowedOrigin(origin)) {
+      sendJson(res, 403, { error: "origin not allowed." });
+      return;
+    }
+    cors["Access-Control-Allow-Origin"] = origin;
+    cors["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    cors["Access-Control-Allow-Headers"] = "Content-Type";
+  }
+
   if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    });
+    res.writeHead(204, cors);
     res.end();
     return;
   }
@@ -56,7 +82,7 @@ const server = http.createServer((req, res) => {
     const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
     const token = typeof data.turnstileToken === "string" ? data.turnstileToken.trim() : "";
 
-    if (!EMAIL_RE.test(email)) {
+    if (!isValidEmail(email)) {
       sendJson(res, 400, { error: "enter a valid email address, such as you@example.com." });
       return;
     }

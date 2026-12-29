@@ -1,4 +1,5 @@
 export {};
+import { isValidEmail } from "../lib/email.ts";
 // Client-side interactivity for Pyrlyn company landing v2:
 // 1. Accessible projects mega-menu + mobile drawer (aria-expanded, Esc, scrim click, focus return)
 // 2. Newsletter form with Cloudflare Turnstile explicit widget, client validation, double-submit guard,
@@ -25,7 +26,6 @@ declare global {
   }
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function initNavigation(): void {
   const trigger = document.querySelector<HTMLButtonElement>("[data-projects-trigger]");
@@ -255,7 +255,7 @@ function initNewsletter(): void {
   }
 
   emailInput.addEventListener("input", () => {
-    if (emailInput.getAttribute("aria-invalid") === "true" && EMAIL_RE.test(emailInput.value.trim())) {
+    if (emailInput.getAttribute("aria-invalid") === "true" && isValidEmail(emailInput.value.trim())) {
       clearEmailError();
     }
     clearServerError();
@@ -268,7 +268,7 @@ function initNewsletter(): void {
     clearServerError();
     const email = emailInput.value.trim();
 
-    if (!EMAIL_RE.test(email)) {
+    if (!isValidEmail(email)) {
       showEmailError("error: enter a valid email address, such as you@example.com.");
       emailInput.focus();
       return;

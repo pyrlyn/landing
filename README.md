@@ -266,6 +266,7 @@ The form sends a `POST` request with `Content-Type: application/json`:
 - **Success (`2xx`):** switches the form to the double opt-in confirmation state (`"check your inbox to confirm"`).
 - **Error (non-`2xx` or network error):** reads `{ "error": "..." }` from the JSON response body when present, displays it in an assertive alert banner, and resets Turnstile for retry.
 - **Local mock test emails** (when running `pnpm run mock:subscribe`): any valid email returns `200`; `error@example.com` / `500@example.com` returns `500`; `rate@example.com` returns `429`; `slow@example.com` adds a 1.2s delay.
+- **Local mock CORS:** accepts browser requests only from local `http` origins (`localhost`, `127.0.0.1`, `[::1]`, any port). To allow other origins, set `MOCK_ALLOWED_ORIGINS` to a comma-separated list when starting the mock server.
 
 ### Site and how to deploy
 

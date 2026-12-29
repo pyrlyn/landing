@@ -1,5 +1,8 @@
 // Structured data for the Pyrlyn company landing (v2): six directions and 50 public open-source products.
+// Content lives in src/data/landing-v2.json.
 // Matches Figma file GQfl2YzqKGdZ19Wavnj6bL ("Landing v2 — company"). Keep copy lowercase.
+
+import content from "./landing-v2.json";
 
 export interface ProjectItem {
   slug: string;
@@ -36,142 +39,16 @@ function makeProject(slug: string): ProjectItem {
   };
 }
 
-export const DIRECTIONS: DirectionInfo[] = [
-  {
-    id: "ai-agents",
-    number: "01",
-    title: "ai & agents",
-    menuTitle: "ai & agents",
-    heroSummary: "coding agents, local models, voice",
-    description: "coding agents, local model runners and inference, voice agents and task tracking for agents.",
-    icon: "ai",
-    previewSlugs: ["aulo", "cox", "rtok", "runa", "tern"],
-    projects: [
-      "aulo",
-      "cox",
-      "inference-keel",
-      "issuno",
-      "k-sense",
-      "octo",
-      "octo-computer-use",
-      "rtok",
-      "runa",
-      "tern",
-    ].map(makeProject),
-  },
-  {
-    id: "networks",
-    number: "02",
-    title: "telecommunications & networks",
-    menuTitle: "networks & servers",
-    heroSummary: "servers, protocols, connected systems",
-    description: "networking and server software: web servers, reverse proxies and modern protocols such as http/2, http/3 and quic.",
-    icon: "network",
-    previewSlugs: ["zhttpd"],
-    projects: ["zhttpd"].map(makeProject),
-  },
-  {
-    id: "developer-tools",
-    number: "03",
-    title: "developer tools",
-    menuTitle: "developer tools",
-    heroSummary: "cli, build, editors, testing",
-    description: "command-line tools, package managers, build caches, ides, editor extensions, testing and benchmarks.",
-    icon: "devtools",
-    previewSlugs: ["benchcharts", "cargo-slim", "ketch", "cross-kit", "weft"],
-    projects: [
-      "benchcharts",
-      "cargo-slim",
-      "control-lima",
-      "cross-kit",
-      "diffhive",
-      "injecta-swift",
-      "kerf",
-      "ketch",
-      "kmp-graal-native",
-      "penpotx",
-      "pixel-diff",
-      "prismax",
-      "procwatch",
-      "rustx",
-      "s3-build-cache",
-      "tessera",
-      "viewlith",
-      "vistudio",
-      "weft",
-      "zbmk",
-    ].map(makeProject),
-  },
-  {
-    id: "languages-runtimes",
-    number: "04",
-    title: "languages & runtimes",
-    menuTitle: "languages & runtimes",
-    heroSummary: "compilers, backends, runtimes",
-    description: "compilers and compiler backends, jit and aot code generation, runtimes, garbage collection and concurrency.",
-    icon: "languages",
-    previewSlugs: ["kwa", "spindle", "zdaslang", "zgo", "zrust"],
-    projects: [
-      "kwa",
-      "spindle",
-      "stator",
-      "zdaslang",
-      "zgc",
-      "zgo",
-      "zjar",
-      "zjit",
-      "zkotlin",
-      "zllvm",
-      "zpython",
-      "zrust",
-    ].map(makeProject),
-  },
-  {
-    id: "desktop-mobile-apps",
-    number: "05",
-    title: "desktop & mobile apps",
-    menuTitle: "desktop & mobile apps",
-    heroSummary: "mail, terminals, git, utilities",
-    description: "end-user and desktop apps: mail, terminals, git clients, remote desktop and keyboard utilities.",
-    icon: "apps",
-    previewSlugs: ["bindcalm", "desk-pair", "keel", "mailune", "vesper"],
-    projects: ["bindcalm", "desk-pair", "keel", "mailune", "vesper"].map(makeProject),
-  },
-  {
-    id: "data-storage",
-    number: "06",
-    title: "data & storage",
-    menuTitle: "data & storage",
-    heroSummary: "embedded databases, extensions",
-    description: "embedded databases, sqlite extensions and orm code generation for many languages.",
-    icon: "data",
-    previewSlugs: ["sqlitex", "zite"],
-    projects: ["sqlitex", "zite"].map(makeProject),
-  },
-];
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+
+export const DIRECTIONS: DirectionInfo[] = content.directions.map((d, i) => ({
+  ...d,
+  icon: d.icon as DirectionInfo["icon"],
+  number: pad(i),
+  projects: d.projects.map(makeProject),
+}));
 
 export const ALL_PROJECTS: ProjectItem[] = DIRECTIONS.flatMap((d) => d.projects);
 export const TOTAL_PROJECTS = ALL_PROJECTS.length;
 
-export const OPEN_SOURCE_PRINCIPLES = [
-  {
-    number: "01",
-    title: "open by default",
-    body: "source, docs and project websites are public on github and <project>.pyrlyn.dev.",
-  },
-  {
-    number: "02",
-    title: "local-first",
-    body: "tools run on your machine and keep their data there.",
-  },
-  {
-    number: "03",
-    title: "small and native",
-    body: "focused tools shipped as native binaries, written in rust, zig, kotlin and swift.",
-  },
-  {
-    number: "04",
-    title: "measured",
-    body: "benchmarks and checks are part of the work, not an afterthought.",
-  },
-];
+export const OPEN_SOURCE_PRINCIPLES = content.principles.map((p, i) => ({ ...p, number: pad(i) }));
