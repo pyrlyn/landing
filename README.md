@@ -1,4 +1,4 @@
-<h1><picture><source media="(prefers-color-scheme: dark)" srcset="public/pyrlyn/pyrlyn-mark-on-dark.svg"><img src="public/pyrlyn/pyrlyn-mark-on-light.svg" width="32" height="32" alt="" align="absmiddle"></picture> landing</h1>
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> landing</h1>
 
 The static site for [pyrlyn.dev](https://pyrlyn.dev), built with [Astro](https://astro.build). It replaced a Kotlin/JVM
 generator (kotlinx.html, kotlin-css, Kotlin/JS) in 2026-12 and renders the same routes, HTML, CSS and assets: every page
