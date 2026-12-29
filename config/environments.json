@@ -1,0 +1,17 @@
+{
+  "local": {
+    "siteUrl": "http://localhost:4321",
+    "subscribeEndpoint": "http://127.0.0.1:8787/subscribe",
+    "turnstileSiteKey": "1x00000000000000000000AA"
+  },
+  "test": {
+    "siteUrl": "https://test.pyrlyn.dev",
+    "subscribeEndpoint": "https://TODO-test-subscribe.pyrlyn.dev/subscribe",
+    "turnstileSiteKey": "1x00000000000000000000AA"
+  },
+  "production": {
+    "siteUrl": "https://pyrlyn.dev",
+    "subscribeEndpoint": "https://TODO-subscribe.pyrlyn.dev/subscribe",
+    "turnstileSiteKey": "TODO_PRODUCTION_TURNSTILE_SITE_KEY"
+  }
+}

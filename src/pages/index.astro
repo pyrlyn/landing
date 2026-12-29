@@ -1,169 +1,318 @@
 ---
-// Marketplace home.
-import Checklist from "@pyrlyn/brand/landing/astro/Checklist.astro";
-import Cta from "@pyrlyn/brand/landing/astro/Cta.astro";
-import FaqItem from "@pyrlyn/brand/landing/astro/FaqItem.astro";
-import FeatureCard from "@pyrlyn/brand/landing/astro/FeatureCard.astro";
-import Icon from "@pyrlyn/brand/landing/astro/Icon.astro";
-import SectionHead from "@pyrlyn/brand/landing/astro/SectionHead.astro";
-import StepCard from "@pyrlyn/brand/landing/astro/StepCard.astro";
-import Terminal from "@pyrlyn/brand/landing/astro/Terminal.astro";
+// Pyrlyn company landing v2 — matches Figma GQfl2YzqKGdZ19Wavnj6bL ("Landing v2 — company").
+import { minifyCss } from "@pyrlyn/brand/landing/lib/minify.ts";
+import NewsletterForm from "../components/NewsletterForm.astro";
+import { DIRECTIONS, OPEN_SOURCE_PRINCIPLES, TOTAL_PROJECTS, type DirectionInfo } from "../data/landing-v2";
 import Base from "../layouts/Base.astro";
-import Picture from "../components/Picture.astro";
-import RingCarousel, { type Hotspot } from "../components/RingCarousel.astro";
-import ProWishlist from "../components/ProWishlist.astro";
 import { abs, url } from "../lib/config";
-import { cardInstall, categoryFor, featuredTool, getTools, groupByCategory, hasPro, proFor, versionLabel } from "../lib/catalog";
-import { demoFromUsage, SHOWCASE } from "../lib/data";
-import { parseFeatures, parseUsage, splitSections } from "../lib/sections";
+import { organization, website } from "../lib/seo";
+import { BRAND } from "../lib/site";
+import landingV2CssRaw from "../styles/landing-v2.css?raw";
 
-import { appId, organization, website } from "../lib/seo";
-import { BRAND, FREE_HIGHLIGHTS, LICENSE, PRO_PRICE_NOTE, themeFor } from "../lib/site";
+const GITHUB_ORG = "https://github.com/pyrlyn";
+const extraCss = minifyCss(landingV2CssRaw);
 
-const FEATURED_FEATURES = 3;
-const tools = await getTools();
-const groups = groupByCategory(tools);
-const featured = featuredTool(tools);
-const fSections = splitSections(featured.body);
-const firstSentence = (html: string) => html.match(/^(.*?[.!?])(\s|$)/)?.[1] ?? html;
-const fFeatures = parseFeatures(fSections["features"]).slice(0, FEATURED_FEATURES).map((f) => ({ ...f, html: firstSentence(f.html) }));
-const fDemo = SHOWCASE.demos[featured.id] ?? demoFromUsage(featured.rawTitle, parseUsage(fSections["usage examples"] ?? fSections["usage"]).map((u) => u.code), featured.title);
-const priceValue = (p: string) => { const n = Number.parseFloat(p.replace(/[^\d.]/g, "")); return Number.isNaN(n) ? Number.POSITIVE_INFINITY : n; };
-const minPro = tools.filter(hasPro).map((t) => proFor(t).price).sort((a, b) => priceValue(a) - priceValue(b))[0];
-const homeTitle = `${BRAND}: local AI developer tools for agentic coding`;
-const homeDescription = "Pyrlyn builds local-first developer tools for agentic coding: Rtok, Ketch and Mailune.";
+const homeTitle = `${BRAND}: software across very different fields`;
+const homeDescription = "Pyrlyn builds AI agents and local models, networking and server software, developer tools, languages and runtimes, desktop and mobile apps.";
 const jsonLd = [
   organization(),
   website(homeDescription),
   {
     "@type": "ItemList",
-    name: "Catalog",
-    url: abs("/#catalog"),
-    itemListElement: tools.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: abs(`/${p.id}/`), item: { "@id": appId(p.id) } })),
+    name: "Pyrlyn directions",
+    url: abs("/#directions"),
+    itemListElement: DIRECTIONS.map((d, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: d.title,
+      description: d.description,
+      url: abs(`/#dir-${d.id}`),
+    })),
   },
 ];
-const glyph: Record<string, string> = { rtok: "Δ", cox: "◎", ketch: "↓", runa: "ᛉ", mailune: "✉", weft: "⋕", swarfr: "@", aulo: "∿", scull: "▌", kerf: "⌿", stator: "⟨⟩", bindsmith: "⚒" };
-const hotspots: Hotspot[] = [
-  { x: 80, y: 58, tool: "rtok", label: "Rtok · code graph", accent: themeFor("rtok").accent, href: "/rtok/", text: "Code graph over MCP: agents query symbol, callers, impact, outline and explore instead of grep-and-read." },
-  { x: 35, y: 64, tool: "ketch", label: "Ketch · verified installs", accent: themeFor("ketch").accent, href: "/ketch/", text: "Installs from any repo that ships releases and checks the published SHA-256 sums against what landed on disk." },
-  { x: 60, y: 34, tool: "mailune", label: "Mailune · private AI mail", accent: themeFor("mailune").accent, href: "/mailune/", text: "Local-first mail with on-device AI for macOS, iOS, Windows, Linux, Android and the web." },
-];
-const why = [
-  { icon: "box", title: "One binary each", body: "Written in Rust and shipped as a single native binary for macOS and Linux; ketch runs on Windows too." },
-  { icon: "tree", title: "Local first", body: "Ledgers, archives and installs live on your machine; export telemetry only if you choose." },
-  { icon: "chart", title: "Measured and verified", body: "Rtok records every saving; Ketch checks every checksum; Mailune keeps mail and AI on your device." },
-  { icon: "lock", title: "Open licensing", body: `${LICENSE.short}; Weft is Apache-2.0.` },
-];
+
+function previewProjects(dir: DirectionInfo) {
+  return dir.previewSlugs
+    .map((slug) => dir.projects.find((p) => p.slug === slug))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p && p.logoPath));
+}
 ---
-<Base path="/" title={homeTitle} description={homeDescription} theme="home" imageAlt={homeTitle} jsonLd={jsonLd}>
-<section class="hero container" aria-labelledby="hero-title" data-audience="oss">
-<div class="hero__copy">
-<div class="section-flag"><p class="pill"><span class="pill__dot" aria-hidden="true"></span>{` Marketplace · ${tools.length} tools · all open source`}</p></div>
-<h1 class="display" id="hero-title">Tools for agentic coding.<br><span class="gradient-text">Free to start.</span></h1>
-<p class="lead">A curated catalog of AI developer tools — each one a fast, local binary with a free open-source edition. Add Pro to the tools your team relies on.</p>
-<div class="hero__ctas"><a href={url("/#catalog")} class="btn btn--primary btn--lg">{"Browse the catalog "}<Icon name="arrow" size={18} /></a><a href={url("/#pricing")} class="btn btn--glass btn--lg">How pricing works</a></div>
-<ul class="hero__note"><li><Icon name="check" size={16} />{` Free editions · ${LICENSE.short}`}</li><li><Icon name="check" size={16} />{" Pro per tool "}<span class="badge badge--placeholder">Placeholder</span></li></ul>
-</div>
-<div class="stage stage--ring" data-stage="">
-<div class="stage__tilt">
-<div class="stage__art layer" data-depth="10"><Picture dir="home" name="hero" widths={[1200, 2400]} sizes="(min-width: 1024px) 60vw, 100vw" w={2400} h={1600} eager /></div>
-<div class="stage__ring layer" data-depth="0"><RingCarousel tools={tools} hotspots={hotspots} /></div>
-<div class="layer pos-a" data-depth="34">
-<div class="chip glass glass--thick toggle-chip float">
-<span class="toggle-chip__label" id="aud-label">Pricing model</span>
-<div class="segmented" role="group" aria-labelledby="aud-label" data-audience-toggle=""><button type="button" data-set-audience="oss" aria-pressed="true">Free</button><button type="button" data-set-audience="pro" aria-pressed="false">Pro</button></div>
-<div class="toggle-chip__body" aria-live="polite"><span class="for-oss"><strong>$0 · every tool</strong>open-source editions</span><span class="for-pro"><strong>{`from ${minPro}*`}</strong>per tool · placeholder pricing</span></div>
-</div>
-</div>
-</div>
-</div>
-</section>
+<Base
+  path="/"
+  title={homeTitle}
+  description={homeDescription}
+  theme="home"
+  imageAlt={homeTitle}
+  jsonLd={jsonLd}
+  companyV2={true}
+  turnstile={true}
+  extraCss={extraCss}
+>
+<div class="v2-page">
+  <!-- HERO -->
+  <section class="v2-hero" aria-labelledby="hero-title">
+    <div class="v2-wrap v2-hero__grid">
+      <div>
+        <div class="v2-eyebrow">
+          <span class="v2-eyebrow__dot" aria-hidden="true"></span>
+          <span>pyrlyn · software company</span>
+        </div>
 
-<section class="section container" id="featured" aria-labelledby="feat-title">
-<div class="featured glass glass--thick" style={`--card-accent:${featured.accent};--accent:${featured.accent}`}>
-<div class="featured__copy">
-<div class="section-flag"><p class="eyebrow">Featured tool</p><span class="badge badge--version">{versionLabel(featured)}</span></div>
-<h2 class="featured__title" id="feat-title">{featured.title}<span>.</span></h2>
-<p class="lead">{featured.tagline}</p>
-<ul class="featured__list">{fFeatures.map((f) => <li><Icon name="check" size={16} /><span><strong>{`${f.name}.`}</strong>{" "}<span set:html={f.html} /></span></li>)}</ul>
-<div class="hero__ctas"><a href={url(`/${featured.id}/`)} class="btn btn--primary btn--lg">{`Explore ${featured.title} `}<Icon name="arrow" size={18} /></a><a href={featured.repo} class="btn btn--glass btn--lg"><Icon name="github" size={18} />{" Source"}</a></div>
+        <h1 class="v2-hero__h1" id="hero-title">
+          software across<br />very different fields.
+        </h1>
+
+        <p class="v2-hero__lead">
+          pyrlyn builds ai agents and local models, networking and server software, and all kinds of apps and tools — developer tooling, languages and runtimes, desktop and mobile apps.
+        </p>
+
+        <div class="v2-hero__ctas">
+          <a class="v2-btn v2-btn--primary" href="#directions">
+            <span>explore directions</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <button type="button" class="v2-btn v2-btn--secondary" data-open-projects>
+            <span>projects</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+
+        <ul class="v2-hero__checks">
+          <li>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>{TOTAL_PROJECTS} open-source projects</span>
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>local-first</span>
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3.5 8.5l3 3 6-6.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span>built in the open</span>
+          </li>
+        </ul>
+      </div>
+
+      <aside class="v2-index-card" aria-label="company directions">
+        <div class="v2-index-card__head">
+          <span>directions</span>
+          <span>06</span>
+        </div>
+        <ol class="v2-index-card__list">
+          {DIRECTIONS.map((d) => (
+            <li class="v2-index-card__item">
+              <a href={`#dir-${d.id}`}>
+                <span class="v2-index-card__num">{d.number}</span>
+                <span class="v2-icon-badge" aria-hidden="true">
+                  {d.icon === "ai" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <path d="M10 3v3M10 14v3M3 10h3M14 10h3M5.1 5.1l2.1 2.1M12.8 12.8l2.1 2.1M14.9 5.1l-2.1 2.1M7.2 12.8l-2.1 2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+                    </svg>
+                  )}
+                  {d.icon === "network" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" />
+                      <ellipse cx="10" cy="10" rx="3.2" ry="7" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M3.4 7.5h13.2M3.4 12.5h13.2" stroke="currentColor" stroke-width="1.4" />
+                    </svg>
+                  )}
+                  {d.icon === "devtools" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <path d="M5 7l3.5 3L5 13M10.5 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {d.icon === "languages" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <path d="M7.5 6L3.5 10l4 4M12.5 6l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {d.icon === "apps" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <rect x="3" y="4" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M3 8h14" stroke="currentColor" stroke-width="1.4" />
+                    </svg>
+                  )}
+                  {d.icon === "data" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <ellipse cx="10" cy="5.5" rx="6" ry="2.5" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M4 5.5v9c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-9M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                  )}
+                </span>
+                <span>
+                  <span class="v2-index-card__title">{d.title}</span>
+                  <span class="v2-index-card__sub">{d.heroSummary}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+  </section>
+
+  <hr class="v2-divider" />
+
+  <!-- DIRECTIONS -->
+  <section id="directions" class="v2-section" aria-labelledby="directions-title">
+    <div class="v2-wrap">
+      <div class="v2-eyebrow">
+        <span class="v2-eyebrow__dot" aria-hidden="true"></span>
+        <span>directions</span>
+      </div>
+      <h2 class="v2-section__h2" id="directions-title">six directions, one company.</h2>
+      <p class="v2-section__lead">
+        we work across very different fields. each direction is a family of small, focused projects — open the projects menu to see every one of them.
+      </p>
+
+      <div class="v2-dir-grid">
+        {DIRECTIONS.map((d) => {
+          const previews = previewProjects(d);
+          const countLabel = d.projects.length === 1 ? "1 project" : `${d.projects.length} projects`;
+          return (
+            <article id={`dir-${d.id}`} class="v2-dir-card">
+              <div class="v2-dir-card__top">
+                <span class="v2-icon-badge" aria-hidden="true">
+                  {d.icon === "ai" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <path d="M10 3v3M10 14v3M3 10h3M14 10h3M5.1 5.1l2.1 2.1M12.8 12.8l2.1 2.1M14.9 5.1l-2.1 2.1M7.2 12.8l-2.1 2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                      <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+                    </svg>
+                  )}
+                  {d.icon === "network" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5" />
+                      <ellipse cx="10" cy="10" rx="3.2" ry="7" stroke="currentColor" stroke-width="1.4" />
+                      <path d="M3.4 7.5h13.2M3.4 12.5h13.2" stroke="currentColor" stroke-width="1.4" />
+                    </svg>
+                  )}
+                  {d.icon === "devtools" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <path d="M5 7l3.5 3L5 13M10.5 13H15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {d.icon === "languages" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <path d="M7.5 6L3.5 10l4 4M12.5 6l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {d.icon === "apps" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <rect x="3" y="4" width="14" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M3 8h14" stroke="currentColor" stroke-width="1.4" />
+                    </svg>
+                  )}
+                  {d.icon === "data" && (
+                    <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+                      <ellipse cx="10" cy="5.5" rx="6" ry="2.5" stroke="currentColor" stroke-width="1.5" />
+                      <path d="M4 5.5v9c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-9M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5" stroke="currentColor" stroke-width="1.5" />
+                    </svg>
+                  )}
+                </span>
+                <span class="v2-dir-card__num">{d.number}</span>
+              </div>
+
+              <h3 class="v2-dir-card__title">{d.title}</h3>
+              <p class="v2-dir-card__desc">{d.description}</p>
+
+              <div class="v2-dir-card__foot">
+                <div class="v2-dir-card__logos" aria-hidden="true">
+                  {previews.map((p) => (
+                    <img src={url(p.logoPath!)} alt="" width="22" height="22" loading="lazy" decoding="async" />
+                  ))}
+                </div>
+                <button type="button" class="v2-dir-card__more" data-open-projects>
+                  {countLabel} · see all
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <hr class="v2-divider" />
+
+  <!-- OPEN SOURCE -->
+  <section id="open-source" class="v2-section" aria-labelledby="oss-title">
+    <div class="v2-wrap v2-oss__grid">
+      <div>
+        <div class="v2-eyebrow">
+          <span class="v2-eyebrow__dot" aria-hidden="true"></span>
+          <span>open source</span>
+        </div>
+        <h2 class="v2-section__h2" id="oss-title">built in the open.</h2>
+        <p class="v2-section__lead">
+          every project lives in a public repository with its own docs and website. we build small native tools, keep data on your machine, and develop in public from the first commit.
+        </p>
+      </div>
+
+      <ol class="v2-principles">
+        {OPEN_SOURCE_PRINCIPLES.map((item) => (
+          <li class="v2-principles__item">
+            <span class="v2-principles__num">{item.number}</span>
+            <div>
+              <h3 class="v2-principles__title">{item.title}</h3>
+              <p class="v2-principles__body">{item.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="v2-contact-section" aria-labelledby="contact-title">
+    <div class="v2-wrap">
+      <div class="v2-contact-card">
+        <div>
+          <h2 class="v2-contact-card__title" id="contact-title">let’s build something.</h2>
+          <p class="v2-contact-card__sub">questions, ideas or collaboration — reach us on github.</p>
+        </div>
+        <div class="v2-contact-card__actions">
+          <a class="v2-btn v2-btn--primary" href={url("/support")}>
+            <span>contact support</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a class="v2-btn v2-btn--secondary" href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+            <span>github.com/pyrlyn</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER (#news) -->
+  <section id="news" class="v2-news-section" aria-labelledby="news-title">
+    <div class="v2-wrap">
+      <div class="v2-news-card">
+        <div>
+          <div class="v2-eyebrow">
+            <span class="v2-eyebrow__dot" aria-hidden="true"></span>
+            <span>newsletter</span>
+          </div>
+          <h2 class="v2-news-card__title" id="news-title">news from pyrlyn</h2>
+          <p class="v2-news-card__sub">
+            releases, new projects and occasional notes — no spam.
+          </p>
+        </div>
+
+        <NewsletterForm />
+      </div>
+    </div>
+  </section>
 </div>
-<div class="featured__demo"><Picture dir={featured.id} name="prop" widths={[400, 800]} sizes="320px" w={800} h={800} cls="featured__prop" /><Terminal demo={fDemo} id="featured-term" /></div>
-</div>
-</section>
-
-<section class="section container" id="catalog" aria-labelledby="cat-title">
-<SectionHead id="cat-title" eyebrow="Catalog" title="Every tool, free to start.">Each tool is a standalone binary with its own page, demo and install command.</SectionHead>
-<nav class="cat-chips" aria-label="Product categories">{groups.map((g) => <a href={`#cat-${g.category.id}`} class="cat-chip">{g.category.label}<span>{g.tools.length}</span></a>)}</nav>
-{groups.map((g) => (
-<div class="cat-group" id={`cat-${g.category.id}`} aria-labelledby={`cat-h-${g.category.id}`}>
-<header class="cat-group__head"><h3 class="cat-group__title" id={`cat-h-${g.category.id}`}>{g.category.label}</h3><p>{g.category.description}</p></header>
-<ul class="grid grid--3" role="list">
-{g.tools.map((p) => (
-<li class="card glass shine card--lift oss-card" style={`--card-accent:${p.accent}`}>
-<span class="oss-card__mesh" aria-hidden="true"></span>
-<Picture dir={p.id} name="hero" widths={[800, 1200]} sizes="300px" w={2400} h={1600} cls="oss-card__preview" />
-<div class="oss-card__top"><span class="icon" aria-hidden="true">{glyph[p.id] ?? p.rawTitle.slice(0, 1)}</span><span class="badge badge--version" style={`--accent:${p.accent}`}>{versionLabel(p)}</span></div>
-<h3 class="oss-card__title">{p.title}<span>.</span></h3>
-<p>{p.tagline}</p>
-<pre class="code" role="group" aria-label={`Install ${p.title}`}><code><span class="tok-p" aria-hidden="true">$ </span>{cardInstall(p)}</code></pre>
-<p class="price-chips">{hasPro(p) ? <Fragment><span class="price-chip">Free · OSS</span><span class="price-chip price-chip--pro">{"Pro "}<span data-pro-price={p.id}>{proFor(p).price}</span>{"*"}</span></Fragment> : <span class="price-chip">Free</span>}</p>
-<a href={url(`/${p.id}/`)} class="oss-card__link">{`Explore ${p.title} `}<Icon name="arrow" size={16} /></a>
-</li>
-))}
-</ul>
-</div>
-))}
-<ul class="grid grid--3" role="list"><li class="card soon-card" aria-label="More tools coming"><span class="icon" aria-hidden="true"><Icon name="sparkle" /></span><h3 class="h3">More tools coming</h3><p>New tools join the catalog by adding one Markdown file — see the content contract.</p></li></ul>
-<p class="footnote">{PRO_PRICE_NOTE}</p>
-</section>
-
-<section class="section container" id="how" aria-labelledby="how-title">
-<SectionHead id="how-title" eyebrow="How it works" title="Pick. Install. Grow." />
-<ol class="steps">
-<StepCard n={1} title="Pick a tool">Browse the catalog; every product page shows a live terminal demo and the exact install command.</StepCard>
-<StepCard n={2} title="Install the free edition">One command — installer script, Ketch, Homebrew or your package manager. The open-source edition is the full tool.</StepCard>
-<StepCard n={3} title="Add Pro per tool">{"Only for the tools your team relies on, on top of the same binary. "}<span class="badge badge--placeholder">Placeholder</span></StepCard>
-</ol>
-</section>
-
-<section class="section container" aria-labelledby="why-title">
-<SectionHead id="why-title" eyebrow="Why these tools" title="Small, local, accountable." />
-<ul class="grid grid--4" role="list">{why.map((c) => <FeatureCard icon={c.icon} title={c.title}>{c.body}</FeatureCard>)}</ul>
-</section>
-
-<section class="section container" id="pricing" aria-labelledby="pricing-title">
-<SectionHead id="pricing-title" eyebrow="Pricing" title="Free forever. Pro, per tool." center>
-<span slot="flag" class="badge badge--placeholder">Pro is a placeholder</span>
-Every tool has a free open-source edition. Pro tiers below are illustrative placeholders for this MVP.
-</SectionHead>
-<div class="grid grid--3">
-{tools.map((p) => (
-<article class="card glass price-card" style={`--card-accent:${p.accent}`} aria-labelledby={`pr-${p.id}`}>
-<h3 class="oss-card__title" id={`pr-${p.id}`}>{p.title}<span>.</span></h3>
-<p class="cat-tag">{categoryFor(p).label}</p>
-<div class="price-tier"><div class="tier__head"><strong>Free · OSS</strong><span class="price__num price__num--sm">{hasPro(p) ? "$0" : "Free"}</span></div><Checklist items={FREE_HIGHLIGHTS[p.id] ?? ["The full open-source tool"]} /><a href={url(`/${p.id}/#install`)} class="btn btn--glass btn--block">Install free</a></div>
-{hasPro(p) && <div class="price-tier price-tier--pro"><div class="tier__head"><strong>{"Pro "}<span class="badge badge--placeholder">Placeholder</span></strong><span class="price__num price__num--sm"><span data-pro-price={p.id}>{proFor(p).price}</span>{"*"}</span></div><Checklist items={proFor(p).features} /><ProWishlist tool={p} describedBy="pricing-note" /></div>}
-</article>
-))}
-</div>
-<p class="footnote" id="pricing-note">{`${PRO_PRICE_NOTE} Placeholder — each product page shows its real plans and wishlist; checkout is not wired up in this MVP.`}</p>
-</section>
-
-<section class="section container container--narrow" id="faq" aria-labelledby="faq-title">
-<SectionHead id="faq-title" eyebrow="FAQ" title="Questions, answered." />
-<div class="faq">
-<FaqItem question="What is free, and what would I pay for?"><p>Every tool’s open-source edition is free — the full binary, no feature gates. Pro tiers (placeholder) would add team features on top, priced per tool.</p></FaqItem>
-<FaqItem question="How are the tools licensed?"><p>All tools in the catalog except Weft use the same licensing. You can use each one under any of the following, at your choice (Weft is under the Apache License 2.0):</p><ol class="license">{LICENSE.items.map((l) => <li><span><strong>{l.name}</strong>{` — ${l.text}`}</span></li>)}</ol></FaqItem>
-<FaqItem question="What data leaves my machine?"><p>The open-source tools run locally and keep their ledgers on disk; Rtok and Cox export telemetry only if you point them at an OTLP endpoint. Pro data handling terms are a placeholder and will be published before any launch.</p></FaqItem>
-<FaqItem question="Can I self-host?"><p>The free editions are local binaries — there is nothing to host. A self-hosted Pro option is a placeholder in this MVP.</p></FaqItem>
-<FaqItem question="How do I upgrade a tool to Pro?"><p>Keep your existing install; Pro (placeholder) is designed to connect on top of the same binary, one tool at a time.</p></FaqItem>
-</div>
-</section>
-
-<section class="container" aria-labelledby="cta-title">
-<Cta id="cta-title" title="Find your next tool." text="Install one binary in under a minute. No account needed.">
-<Fragment slot="actions"><a href={url("/#catalog")} class="btn btn--primary btn--lg">Browse the catalog</a><a href={url(`/${featured.id}/`)} class="btn btn--glass btn--lg">{`See ${featured.title}`}</a></Fragment>
-</Cta>
-</section>
 </Base>

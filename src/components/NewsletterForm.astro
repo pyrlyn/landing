@@ -1,0 +1,85 @@
+---
+// Newsletter subscription form with Cloudflare Turnstile (explicit render, compact dark widget).
+// Matches Figma state sheet 57:1198: default, focus, invalid email, captcha pending, loading,
+// success (double opt-in), server/network error, disabled, mobile 390.
+import { CFG } from "../lib/config";
+---
+<div
+  class="v2-nl-shell"
+  data-newsletter
+  data-endpoint={CFG.subscribeEndpoint}
+  data-sitekey={CFG.turnstileSiteKey}
+  data-env={CFG.envName}
+>
+  <form class="v2-nl-form" data-nl-form novalidate>
+    <div class="v2-nl-field">
+      <label class="v2-nl-label" for="newsletter-email">email address</label>
+      <div class="v2-nl-row">
+        <input
+          id="newsletter-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          inputmode="email"
+          placeholder="you@example.com"
+          required
+          class="v2-nl-input"
+          data-nl-email
+          aria-invalid="false"
+        />
+        <button
+          type="submit"
+          class="v2-btn v2-btn--primary v2-nl-submit"
+          data-nl-submit
+          disabled
+        >
+          <span data-nl-submit-label>subscribe</span>
+          <span data-nl-submit-arrow aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div id="newsletter-email-error" class="v2-nl-error" data-nl-email-error role="alert" hidden>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M8 4.8v3.8M8 11.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+        <span data-nl-email-error-text>error: enter a valid email address, such as you@example.com.</span>
+      </div>
+    </div>
+
+    <div class="v2-nl-turnstile-wrap">
+      <div class="v2-nl-turnstile-box" data-nl-turnstile></div>
+      <p class="v2-nl-hint" data-nl-captcha-hint aria-live="polite">
+        you can subscribe once the security check is complete.
+      </p>
+    </div>
+
+    <div class="v2-nl-alert" data-nl-server-error role="alert" aria-live="assertive" hidden>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:2px;">
+        <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" />
+        <path d="M8 4.8v3.8M8 11.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span data-nl-server-error-text></span>
+    </div>
+
+    <p class="v2-nl-privacy">
+      we use your email only for this newsletter and never share it. you can unsubscribe at any time.
+    </p>
+  </form>
+
+  <div class="v2-nl-success" data-nl-success role="status" aria-live="polite" hidden>
+    <div class="v2-nl-success__icon" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.6" />
+        <path d="M3.5 6l6.5 4.8L16.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <h3 class="v2-nl-success__title">check your inbox to confirm</h3>
+    <p class="v2-nl-success__body">
+      we sent a confirmation link to <strong data-nl-confirmed-email style="color:var(--v2-fg-strong)">you@example.com</strong>. your subscription starts only after you open it.
+    </p>
+    <p class="v2-nl-success__sub">
+      didn’t get it? check your spam folder or <button type="button" class="v2-nl-reset" data-nl-reset>try a different email</button>.
+    </p>
+  </div>
+</div>

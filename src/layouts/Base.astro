@@ -4,6 +4,8 @@ import Footer from "@pyrlyn/brand/landing/astro/Footer.astro";
 import Header from "@pyrlyn/brand/landing/astro/Header.astro";
 import Search from "@pyrlyn/brand/landing/astro/Search.astro";
 import SiteShell from "@pyrlyn/brand/landing/astro/SiteShell.astro";
+import LandingV2Footer from "../components/LandingV2Footer.astro";
+import LandingV2Header from "../components/LandingV2Header.astro";
 import ProductsMenu from "../components/ProductsMenu.astro";
 import { analyticsEnabled, analyticsScript } from "../lib/analytics";
 import { abs, algoliaEnabled, CFG, url } from "../lib/config";
@@ -32,20 +34,38 @@ interface Props {
   analytics?: boolean;
   /** Error pages: no site header or footer. */
   bare?: boolean;
+  /** Company landing v2 chrome (v2 header, 50-project mega-menu, mobile drawer, v2 footer). */
+  companyV2?: boolean;
+  /** Load Cloudflare Turnstile explicit-render script in <head> (async defer). */
+  turnstile?: boolean;
   /** Extra page CSS (docs.css, page styles). */
   extraCss?: string;
 }
 
 const GITHUB_ORG = "https://github.com/pyrlyn";
 
-const { path, title, description, theme: themeKey, ogType, imageAlt, jsonLd = [], noindex = false, analytics = true, bare = false, extraCss = "" } = Astro.props;
+const {
+  path,
+  title,
+  description,
+  theme: themeKey,
+  ogType,
+  imageAlt,
+  jsonLd = [],
+  noindex = false,
+  analytics = true,
+  bare = false,
+  companyV2 = false,
+  turnstile = false,
+  extraCss = "",
+} = Astro.props;
 const base = themeFor(themeKey);
 const theme = {
-  key: themeKey,
+  key: companyV2 ? "company-v2" : themeKey,
   accent: Astro.props.accent ?? base.accent,
   accent2: Astro.props.accent2 ?? base.accent2,
   accentLight: Astro.props.accentLight ?? base.accentLight,
-  bg: base.bg,
+  bg: companyV2 ? "#070910" : base.bg,
 };
 const tools = await getTools();
 const current = byId(tools, themeKey);
@@ -77,21 +97,32 @@ const footerLinks = [
   jsonLd={nodes.length > 0 ? graph(nodes) : undefined}
   faviconUrl={url("/pyrlyn")}
   sitemap={url("/sitemap-index.xml")}
-  still={inDocs}
+  still={inDocs || companyV2}
   css={LANDING_CSS + extraCss}
 >
-<Fragment slot="head">{analytics && analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}</Fragment>
+<Fragment slot="head">
+  {analytics && analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}
+  {turnstile && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
+</Fragment>
 <Fragment slot="header">
-{!bare && (
+{!bare && (companyV2 ? (
+  <LandingV2Header />
+) : (
 <Header home={url("/")} links={headerLinks} github={{ href: current?.repo ?? GITHUB_ORG, label: `${current?.title ?? BRAND} on GitHub` }} cta={{ href: url("/#catalog"), label: "Browse tools", icon: "app" }} collapse={current !== undefined}>
 <ProductsMenu slot="menu" tools={tools} current={current} />
 <Search slot="search" algolia={algolia} />
 </Header>
-)}
+))}
 </Fragment>
 <slot />
 <Fragment slot="footer">
-{!bare && <Footer home={url("/")} links={footerLinks}>A storefront for AI developer tools. Every tool has a free open-source edition; Pro features shown on this site are placeholders, and so are Pro prices the backend does not list yet. Product facts come from each tool’s own README, docs and site copy.</Footer>}
+{!bare && (companyV2 ? (
+  <LandingV2Footer />
+) : (
+  <Footer home={url("/")} links={footerLinks}>A storefront for AI developer tools. Every tool has a free open-source edition; Pro features shown on this site are placeholders, and so are Pro prices the backend does not list yet. Product facts come from each tool’s own README, docs and site copy.</Footer>
+))}
 </Fragment>
-<Fragment slot="scripts"><script src="../scripts/site.ts"></script></Fragment>
+<Fragment slot="scripts">
+  {companyV2 ? <script src="../scripts/landing-v2.ts"></script> : <script src="../scripts/site.ts"></script>}
+</Fragment>
 </SiteShell>
