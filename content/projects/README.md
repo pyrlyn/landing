@@ -1,34 +1,6 @@
-# content/projects — synced project pages
+# content/projects — project marketing pages
 
-Each `<name>.md` here is a copy of `docs/site.md` from the project's own repository. Do not edit
-these files in this repository: the next sync overwrites them. Change `docs/site.md` in the
-source repository instead.
-
-| File | Source |
-| --- | --- |
-| `rtok.md` | `pyrlyn/rtok` `docs/site.md` (Rust version; no longer synced) |
-| `cox.md` | [`pyrlyn/cox` `docs/site.md`](https://github.com/pyrlyn/cox/blob/main/docs/site.md) |
-| `ketch.md` | [`pyrlyn/ketch` `docs/site.md`](https://github.com/pyrlyn/ketch/blob/main/docs/site.md) |
-| `mailune.md` | Short teaser written for this site; the full copy is [`pyrlyn/mailune` `docs/site.md`](https://github.com/pyrlyn/mailune/blob/main/docs/site.md). Do not sync `docs/site.md` here. |
-| `weft.md` | Written for this site from [`pyrlyn/weft`](https://github.com/pyrlyn/weft) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-| `swarfr.md` | Written for this site from [`pyrlyn/swarfr`](https://github.com/pyrlyn/swarfr) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-| `aulo.md` | Written for this site from [`pyrlyn/aulo`](https://github.com/pyrlyn/aulo) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-| `scull.md` | Written for this site from [`pyrlyn/scull`](https://github.com/pyrlyn/scull) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-| `kerf.md` | Written for this site from [`pyrlyn/kerf`](https://github.com/pyrlyn/kerf) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-| `stator.md` | Written for this site from [`pyrlyn/stator`](https://github.com/pyrlyn/stator) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-| `bindsmith.md` | Written for this site from [`pyrlyn/bindsmith`](https://github.com/pyrlyn/bindsmith) README and `docs/` (no `docs/site.md` yet; copied by hand) |
-
-## How files arrive
-
-`.github/workflows/sync-docs.yml` in each source repository runs on a push to `main` that changes
-anything under `docs/` (or the workflow itself), on every `v*` tag and published release, and by
-hand (`workflow_dispatch`). It copies `docs/site.md` to
-`content/projects/<repo name>.md` on this repository's default branch and commits as
-`github-actions[bot]` only when the file changed. It authenticates with a write-enabled deploy key
-(`docs-sync`) on this repository; each source repository holds the private half as the
-`SITE_DEPLOY_KEY` secret. On a tag push the `version:` field is set from the tag (`v1.2.3` →
-`1.2.3`). The same run mirrors the rest of the user-facing `docs/**/*.md` into
-`content/docs/<repo name>/` (see `content/docs/README.md`).
+These are the Landing's local product summaries and catalog entries. Some originated from product repositories, but no automatic synchronization is maintained. Update marketing copy here and link to the product's own documentation for current details. The Mailune teaser remains intentionally short.
 
 ## Front matter
 

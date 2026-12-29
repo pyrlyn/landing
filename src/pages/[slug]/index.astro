@@ -22,6 +22,7 @@ import { abs, CFG, standaloneSites, url } from "../../lib/config";
 import { categoryFor, getTools, hasPro, proFor, statusFor, type Project } from "../../lib/catalog";
 import { demoFromUsage, SHOWCASE } from "../../lib/data";
 import { docsHref, getProductDocs, productsWithDocs } from "../../lib/docs";
+import { projectDocsHref } from "../../lib/project-docs";
 import { HERO_ALT, HERO_CHIPS, ICON_SETS } from "../../lib/product-copy";
 import { parseFeatures, parseLinks, parseUsage, renderMd, splitSections } from "../../lib/sections";
 import { textOf } from "../../lib/html";
@@ -50,11 +51,13 @@ const pro = proFor(entry);
 const withPro = hasPro(entry);
 const pd = productsWithDocs().includes(slug) ? getProductDocs(slug) : null;
 const gs = pd?.pages.find((p) => p.slug === "getting-started" && p.file === null);
+const upstreamDocs = projectDocsHref(slug);
 const links = [
-  ...(pd ? [{ href: docsHref(slug), label: `${entry.title} docs on this site · ${pd.pages.length} pages` }] : []),
+  ...(upstreamDocs ? [{ href: upstreamDocs, label: "Documentation on GitHub", external: true }] : []),
+  ...(pd ? [{ href: docsHref(slug), label: `${entry.title} getting-started guide` }] : []),
   ...parseLinks(s["links"]).map((l) => ({ ...l, external: true })),
 ];
-const docsCta = pd ? (gs ? { href: docsHref(slug, gs.slug), label: "Get started" } : { href: docsHref(slug), label: "Read the docs" }) : null;
+const docsCta = pd ? (gs ? { href: docsHref(slug, gs.slug), label: "Get started" } : { href: docsHref(slug), label: "Read the docs" }) : upstreamDocs ? { href: upstreamDocs, label: "Read the docs" } : null;
 // Products with their own landing (Mailune): same page, short copy, and the main CTAs go to that site.
 const standalone = standaloneSites(CFG)[slug];
 const icons = ICON_SETS[slug] ?? ICON_SETS.rtok;

@@ -10,11 +10,11 @@ of the Astro build was compared with the Kotlin output and matches it (see "Migr
 - **Pages:** `src/pages/` (`.astro`), on the brand's components. `src/layouts/Base.astro` and `DocsLayout.astro` pass
   this site's data to the brand's shell, and `src/components/` holds the parts only this site has. Output is fully static
   (`output: "static"`), one `index.html` per route.
-- **Content:** `content/projects/*.md` (products) and `content/docs/<product>/` (docs). Markdown is parsed only at build
+- **Content:** `content/projects/*.md` (local product marketing). Product docs link to their own repositories; the site-authored Ketch guide remains. Markdown is parsed only at build
   time with [marked](https://marked.js.org) (`src/lib/sections.ts`, `src/lib/docs.ts`), sanitised by `src/lib/html.ts`
   and baked into the HTML. No Markdown parser ships to the browser (`mise run check` fails if one does).
 - **Data:** `src/data/*.json` (showcase demos and flows, docs overviews and navigation), `src/lib/site.ts` (per-product
-  facts the docs sync must not overwrite: themes, release status, licenses, Pro placeholders, visible products).
+  product facts: themes, release status, licenses, Pro placeholders, visible products).
 - **CSS:** the theme's sheets, then this site's own plain CSS in `src/styles/`, minified at build time
   (`src/lib/css.ts`) and inlined into each page. Docs, Support and Team pages add the theme's sheet for that page.
 - **JS:** TypeScript in `src/scripts/`, bundled by Astro/Vite into `/_assets/`. `site.ts` is the entry: it starts the
@@ -105,7 +105,7 @@ The `config / cue` job of `test.yml` runs `mise run ci:check`. Action versions a
 
 `.github/workflows/lighthouse-nightly.yml` (generated from `ci/cue/lighthouse.cue`) runs Lighthouse CI
 `@lhci/cli@0.15.1` nightly (03:00 UTC = 05:00 Kyiv in winter, 06:00 in summer) and on workflow_dispatch against `/`,
-`/rtok/`, `/rtok/docs/` with the budgets from `lighthouserc.{mobile,desktop}.json`; reports are uploaded as artifacts. Locally:
+`/rtok/`, `/ketch/docs/getting-started/` with the budgets from `lighthouserc.{mobile,desktop}.json`; reports are uploaded as artifacts. Locally:
 
 ```sh
 SITE_URL=https://pyrlyn.dev mise run build

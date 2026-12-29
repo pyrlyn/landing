@@ -1,7 +1,6 @@
 import { docSource } from "./doc-source.ts";
-// Product documentation pages, built from content/docs/<product>/ — a copy of each product
-// repository's docs/ folder that the product's sync-docs workflow keeps up to date
-// (see content/docs/README.md). Navigation, titles and exclusions: src/data/docs-nav.json.
+// Locally authored documentation guides. Product documentation remains upstream.
+// Navigation, titles and exclusions: src/data/docs-nav.json.
 import { docCodeBlock } from "@pyrlyn/brand/landing/lib/code-block.ts";
 import { Marked, type Tokens } from "marked";
 import nav from "../data/docs-nav.json";
@@ -10,9 +9,9 @@ import { esc, safeHref, safeHtml } from "./html.ts";
 import { insideDocs, repoPathOf } from "./doc-links.ts";
 import { harvestFromMarkdown, normalizeMdInline, normalizeToken } from "./names.ts";
 
-/** Raw Markdown of every synced doc, keyed by `/content/docs/<product>/<path>.md`. */
+/** Raw Markdown of any local doc, keyed by `/content/docs/<product>/<path>.md`. */
 const RAW = import.meta.glob<string>("/content/docs/*/**/*.md", { query: "?raw", import: "default", eager: true });
-/** Where each product's copy came from (written by the sync). */
+/** Optional provenance for local Markdown. */
 const SOURCES = import.meta.glob<{ repo: string; sha: string; ref: string }>("/content/docs/*/_source.json", {
   import: "default",
   eager: true,
@@ -21,8 +20,7 @@ harvestFromMarkdown(Object.values(RAW));
 
 /**
  * Service files (plans, research, to-do/done/roadmap notes, READMEs, agent instructions) are never
- * docs pages, even if a sync copied them in: they are skipped here whatever their case. Keep in
- * sync with SERVICE_DOC in scripts/check-docs.mjs and the rsync filter in the product repositories' sync-docs.yml.
+ * docs pages: they are skipped here whatever their case.
  * AGENTS.md only in that exact spelling (rtok has a user-facing agents.md).
  */
 const SERVICE_DOC = /^(?:(?:readme|notes|ideas|claude|agency)|(?:plan|todo|done|roadmap|research|next)[^/]*)\.md$/i;
@@ -154,7 +152,7 @@ export function getProductDocs(product: string): ProductDocs {
     if (g.pages.length) groups.push(g);
   };
   for (const g of cfg.groups) addGroup(g.label, g.items);
-  // Docs added upstream but not yet placed in docs-nav.json still get a page.
+  // Local docs not yet placed in docs-nav.json still get a page.
   const unplaced = [...pageFiles].filter((f) => !listed.has(f)).map((file) => ({ file }));
   if (unplaced.length) addGroup("More", unplaced);
 

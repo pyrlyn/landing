@@ -73,29 +73,13 @@ What comes from where is in [[docs/Architecture#The theme|Architecture]].
 
 ## Change product content
 
-The files under `content/projects/` and `content/docs/` are copies. Change the source and let
-the sync bring it here:
-
-- A product page: edit `docs/site.md` in the product repository.
-- A docs page: edit the file in the product repository's `docs/` folder.
-
-What the renderer accepts is listed in
-[[docs/Architecture#What the docs renderer supports|What the docs renderer supports]]. The files
-that are written for this site by hand, or copied by hand, are listed in
-[content/projects/README.md](../content/projects/README.md) and
-[content/docs/README.md](../content/docs/README.md).
+Edit the local marketing pages in `content/projects/`. Update product documentation in its
+own repository; the catalog links there rather than copying it.
 
 ## Change the docs navigation
 
-Edit [`src/data/docs-nav.json`](../src/data/docs-nav.json). Each
-product has:
-
-- `groups`: a list of `{ "label", "items" }`. An item is `{ "file", "title" }` for a synced file
-  (path relative to the product's `docs/` folder) or `{ "page", "title", "summary" }` for a page
-  written in this site. An item may carry a `summary` that replaces the first paragraph on cards.
-- `exclude`: a map from a file, or a folder prefix ending in `/`, to the reason it has no page.
-
-A synced file that is in neither list still gets a page in a trailing "More" group.
+Edit [`src/data/docs-nav.json`](../src/data/docs-nav.json) for the site-authored Ketch guide.
+For upstream documentation links use [`src/lib/project-docs.ts`](../src/lib/project-docs.ts).
 
 ## Show or hide a product
 

@@ -53,7 +53,7 @@ No code for it exists in this repository.
 
 | Repository | Relation |
 | --- | --- |
-| Product repositories (`pyrlyn/ketch`, `pyrlyn/cox`, and others) | Source of the Markdown under `content/`. A `sync-docs.yml` workflow in the product repository pushes its `docs/` folder here. |
+| Product repositories (`pyrlyn/ketch`, `pyrlyn/cox`, and others) | Source of current product documentation, linked from the catalog; not mirrored here. |
 | `pyrlyn/brand` | The theme, components and scripts of the site, installed as `@pyrlyn/brand`. |
 | `pyrlyn/backend` | Landing API for plans and the Pro wishlist, called from the browser when the site is built with `API_URL`. |
 | `pyrlyn/infra` | Builds and deploys the images; holds the Ansible playbooks. |

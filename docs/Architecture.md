@@ -24,7 +24,6 @@ flowchart LR
     theme["landing/ (theme, components, scripts)"]
   end
   subgraph repo[pyrlyn/landing]
-    cdocs["content/docs/PRODUCT/"]
     cproj["content/projects/PRODUCT.md"]
     data["src/data/*.json and src/lib/site.ts"]
     lib["src/lib (parse, render, sanitise)"]
@@ -32,9 +31,8 @@ flowchart LR
     out["build/site"]
     check["scripts/check-site.ts"]
   end
-  pdocs -- "sync-docs.yml" --> cdocs
-  psite -- "sync-docs.yml" --> cproj
-  cdocs --> lib
+  pdocs -. "linked, not copied" .-> pages
+  psite -. "manual reference only" .-> cproj
   cproj --> lib
   data --> lib
   lib --> pages
@@ -123,52 +121,14 @@ carousels, intro and plans scripts.
 
 ## How product docs reach the site
 
-Two folders hold copies of files from
-the product repositories:
+Product documentation lives in each repository. The catalog uses verified links to the source
+documentation folders; it does not mirror their Markdown. `content/projects/<product>.md` is
+local marketing copy. See [content/projects/README.md](../content/projects/README.md) and
+[content/docs/README.md](../content/docs/README.md).
 
-| Folder | Source in the product repository | Becomes |
-| --- | --- | --- |
-| `content/projects/<product>.md` | `docs/site.md` | The product page `/<product>/` and the catalog entry |
-| `content/docs/<product>/` | The user-facing `docs/**/*.md` | Docs pages `/<product>/docs/<slug>/` |
-| `content/docs/<product>/_source.json` | Written by the sync | `repo`, `sha` and `ref` of the synced commit |
-
-How the files arrive is documented in
-[content/projects/README.md](../content/projects/README.md) and
-[content/docs/README.md](../content/docs/README.md). In short:
-
-- A `.github/workflows/sync-docs.yml` workflow in the product repository runs on a push to `main`
-  that changes `docs/`, on `v*` tags, on published releases and by hand. It copies `docs/site.md`
-  to `content/projects/<repo name>.md` and mirrors `docs/**/*.md` into `content/docs/<repo name>/`
-  with delete semantics, then commits to this repository's default branch with a deploy key.
-- The workflow and its filter live in the product repositories, not here. The filter leaves out
-  internal pages (plans, to-do and done lists, roadmap notes, research, proposals, audits, ADRs,
-  design notes, maintainer runbooks, agent instructions, asset notes) plus a per-product list.
-- Not every product is synced by a workflow. The two READMEs list which folders are copied by
-  hand and which are no longer synced.
-
-> [!warning]
-> A new Markdown file in a product's `docs/` folder is mirrored here unless the sync filter of
-> that product excludes it. For a visible product it then becomes a public page under a trailing
-> "More" group, unless `src/data/docs-nav.json` lists it under `exclude`.
-
-### Which files become pages
-
-For each product, `getProductDocs` in `src/lib/docs.ts` decides:
-
-1. Service files are skipped whatever their case: `README.md`, `notes.md`, `ideas.md`,
-   `claude.md`, `agency.md`, any file whose name starts with `plan`, `todo`, `done`, `roadmap`,
-   `research` or `next`, and `AGENTS.md` in exactly that spelling.
-2. A file that matches an `exclude` entry of the product in `docs-nav.json` (an exact file, or a
-   folder or name prefix) has no page, unless a group lists it.
-3. Files listed in `groups` get a page in that group, in that order, with the listed tab title.
-4. Every remaining file still gets a page, in a trailing "More" group.
-
-Pages are generated only for products that are in `VISIBLE_PRODUCTS` and have an entry in
-`docs-nav.json`.
-
-The URL slug is the path inside `docs/` without `.md`, lower-cased, with every run of other
-characters turned into `-`: `design/loop.md` becomes `design-loop`, `COMMANDS.md` becomes
-`commands`. Two files whose paths differ only in case or punctuation map to the same slug.
+The only locally authored guide is Ketch getting started, retained with its overview and navigation.
+`src/data/docs-nav.json` lists that guide. Mirrored documentation routes are no longer generated
+or included in the sitemap.
 
 ### What the docs renderer supports
 
