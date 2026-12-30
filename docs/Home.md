@@ -28,6 +28,7 @@ vault's notes.
 ## Guides
 
 - [[Build]]: toolchain, build, test and check commands, and what CI runs.
+- [[cloudflare-static]]: temporary portable static hosting and migration back to Pyrlyn infrastructure.
 - [[docs/Usage|Usage]]: running the site locally, build-time configuration, Docker images, and
   adding a product.
 
