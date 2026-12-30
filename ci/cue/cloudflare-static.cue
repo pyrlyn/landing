@@ -3,12 +3,20 @@ package ci
 
 workflows: "cloudflare-static": {
 	name: "cloudflare static"
-	on: workflow_dispatch: inputs: mode: {
-		description: "Upload a preview version or promote the checked build"
-		type:        "choice"
-		required:    true
-		default:     "preview"
-		options:     ["preview", "production"]
+	on: workflow_dispatch: inputs: {
+		mode: {
+			description: "Upload a preview version or promote the checked build"
+			type:        "choice"
+			required:    true
+			default:     "preview"
+			options:     ["preview", "production"]
+		}
+		build_only: {
+			description: "Build and check the artifact without calling Cloudflare"
+			type:        "boolean"
+			required:    false
+			default:     false
+		}
 	}
 	permissions: contents: "read"
 	concurrency: {
@@ -25,6 +33,20 @@ workflows: "cloudflare-static": {
 				_commonSteps.mise,
 				{name: "Check and build static site", run: "mise run ci"},
 				{
+					name: "Build and check production newsletter configuration"
+					if:   "inputs.mode == 'production'"
+					env: {
+						PYRLYN_ENV:         "production"
+						TURNSTILE_SITE_KEY: "${{ vars.PYRLYN_TURNSTILE_SITE_KEY }}"
+					}
+					run: """
+						set -euo pipefail
+						[[ -n "$TURNSTILE_SITE_KEY" ]] || { echo "Missing approved public PYRLYN_TURNSTILE_SITE_KEY" >&2; exit 1; }
+						mise exec -- pnpm run build
+						mise exec -- pnpm run check
+						"""
+				},
+				{
 					name: "Upload checked static artifact"
 					uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 					with: {
@@ -38,7 +60,7 @@ workflows: "cloudflare-static": {
 		}
 		deploy: {
 			needs: "build"
-			if:    "github.ref == 'refs/heads/main'"
+			if:    "github.ref == 'refs/heads/main' && !inputs.build_only"
 			permissions: actions: "read"
 			// Pin the reviewed shared static deployment workflow.
 			uses: "pyrlyn/ci/.github/workflows/cloudflare-static.yml@5f98af1140ca6843b364d1b9660b3ec9c90c045f"

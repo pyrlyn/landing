@@ -1,15 +1,16 @@
 // Zero-dependency local mock newsletter subscribe endpoint for PYRLYN_ENV=local.
 // Usage: node scripts/mock-subscribe.mjs (PORT=8787 default)
 // Test cases:
-//   - Any valid email -> 200 { status: "pending_confirmation", email }
+//   - Any valid email -> 202 { ok: true }
 //   - error@example.com or 500@example.com -> 500 { error: "..." }
 //   - rate@example.com -> 429 { error: "..." }
-//   - slow@example.com -> 1200ms delay, then 200
+//   - slow@example.com -> 1200ms delay, then 202
 import http from "node:http";
 import { isValidEmail } from "../src/lib/email.ts";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const HOST = process.env.HOST ?? "127.0.0.1";
+if (!["127.0.0.1","localhost","::1"].includes(HOST)) throw Error("mock must bind loopback");
 
 // Optional comma-separated list of additional origins, for a local preview served from another host.
 const EXTRA_ORIGINS = new Set((process.env.MOCK_ALLOWED_ORIGINS ?? "").split(",").map((s) => s.trim()).filter(Boolean));
@@ -68,7 +69,7 @@ const server = http.createServer((req, res) => {
   let raw = "";
   req.on("data", (chunk) => {
     raw += chunk;
-    if (raw.length > 16384) req.destroy();
+    if (raw.length > 4096) req.destroy();
   });
   req.on("end", () => {
     let data;
@@ -79,6 +80,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
+    if (!data || typeof data !== "object" || Array.isArray(data)) { sendJson(res,400,{error:"invalid_request"}); return; }
     const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
     const token = typeof data.turnstileToken === "string" ? data.turnstileToken.trim() : "";
 
@@ -86,7 +88,10 @@ const server = http.createServer((req, res) => {
       sendJson(res, 400, { error: "enter a valid email address, such as you@example.com." });
       return;
     }
-    if (!token) {
+    if (!data || typeof data !== "object" || data.domain !== "pyrlyn.dev" || data.consent !== true || data.consent_version !== "newsletter-interest-v1" || data.website !== "" || Object.keys(data).some(key => !["email","domain","consent","consent_version","website","turnstileToken"].includes(key))) {
+      sendJson(res, 400, { error: "invalid_request" }); return;
+    }
+    if (!token || !/^[\x21-\x7e]{1,2048}$/.test(token)) {
       sendJson(res, 400, { error: "security verification is required. please complete the check." });
       return;
     }
@@ -101,8 +106,7 @@ const server = http.createServer((req, res) => {
     }
     const delay = email === "slow@example.com" ? 1200 : 250;
     setTimeout(() => {
-      console.log(`[mock-subscribe] accepted ${email} (source=${data.source ?? "unknown"})`);
-      sendJson(res, 200, { status: "pending_confirmation", email });
+      sendJson(res, 202, { ok: true });
     }, delay);
   });
 });

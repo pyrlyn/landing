@@ -34,3 +34,19 @@ artifact can always be deployed to the eventual Pyrlyn infrastructure instead.
 Build-time API behavior is unchanged: if a public API URL is intentionally
 required, configure and test that value separately before switching traffic.
 Hosting the frontend does not provision or move the API.
+
+The newsletter form is disabled in preview and ordinary builds. For explicit
+`production`, configure the public repository variable
+`PYRLYN_TURNSTILE_SITE_KEY` only after the approved widget allows `pyrlyn.dev`,
+the canonical subscription endpoint accepts this tenant, and the consent
+migration is applied. The production job rebuilds and rechecks with
+`PYRLYN_ENV=production`; missing or invalid public keys stop the job before
+upload. No Turnstile secret is used by the static build. See the
+[newsletter contract in README](../README.md#environments-and-newsletter-interest).
+
+Set the optional manual `build_only` input to true to build and check the
+selected mode without calling Cloudflare. The checked artifact
+`static-site-<commit SHA>` is available from that run for seven days. This mode
+never uses the deployment secret or changes live traffic; the caller must
+independently verify the exact artifact before deploying it. The default
+`build_only=false` preserves the existing manual deploy behavior.

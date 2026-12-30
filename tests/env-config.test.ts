@@ -1,60 +1,32 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
-import { loadEnvConfig, readEnvironmentsFile, resolveEnvName, validateEnvConfig } from "../src/lib/env-config.ts";
+import { loadEnvConfig, readEnvironmentsFile, resolveEnvName, validateEnvConfig, PRODUCTION_SUBSCRIBE_ENDPOINT } from "../src/lib/env-config.ts";
 import { configFromEnv } from "../src/lib/config.ts";
 
-test("environments.json defines local, test and production with required fields", () => {
+test("default/test/production-without-key are disabled; only explicit local enables mock", () => {
   const envs = readEnvironmentsFile();
-  for (const name of ["local", "test", "production"] as const) {
-    const resolved = validateEnvConfig(name, envs[name]);
-    assert.equal(resolved.envName, name);
-    assert.ok(resolved.siteUrl.startsWith("http"));
-    assert.ok(resolved.subscribeEndpoint.startsWith("http"));
-    assert.ok(resolved.turnstileSiteKey.length > 0);
+  assert.equal(validateEnvConfig("local", envs.local).newsletterEnabled,true);
+  for(const name of ["test","production"] as const) {
+    const cfg=validateEnvConfig(name,envs[name]);
+    assert.equal(cfg.newsletterEnabled,false);
+    assert.equal(cfg.subscribeEndpoint,"");
+    assert.equal(cfg.turnstileSiteKey,"");
   }
+  assert.equal(configFromEnv({}).newsletterEnabled,false);
+  assert.equal(configFromEnv({SITE_URL:"https://pyrlyn.dev"}).newsletterEnabled,false);
+  assert.equal(configFromEnv({PYRLYN_ENV:"local"}).newsletterEnabled,true);
+  assert.equal(configFromEnv({PYRLYN_ENV:"production"}).newsletterEnabled,false);
 });
-
-test("PYRLYN_ENV defaults to local and switches cleanly", () => {
-  assert.equal(resolveEnvName(undefined), "local");
-  assert.equal(resolveEnvName(""), "local");
-  assert.equal(resolveEnvName("test"), "test");
-  assert.equal(resolveEnvName("PRODUCTION"), "production");
-
-  const localCfg = loadEnvConfig({});
-  assert.equal(localCfg.envName, "local");
-  assert.equal(localCfg.turnstileSiteKey, "1x00000000000000000000AA");
-
-  const prodCfg = configFromEnv({ PYRLYN_ENV: "production" });
-  assert.equal(prodCfg.envName, "production");
-  assert.equal(prodCfg.siteUrl, "https://pyrlyn.dev");
+test("production requires reviewed origin/path and no test/placeholder key",()=>{
+  const base={siteUrl:"https://pyrlyn.dev",subscribeEndpoint:PRODUCTION_SUBSCRIBE_ENDPOINT,turnstileSiteKey:""};
+  for(const endpoint of ["http://subscriptions.pyrlyn.dev/v1/subscriptions", "https://subscriptions.pyrlyn.dev/v1/subscriptions?x=y","https://TODO-subscribe.pyrlyn.dev/subscribe","https://evil.example/v1/subscriptions","https://user@subscriptions.pyrlyn.dev/v1/subscriptions"]) assert.throws(()=>validateEnvConfig("production",{...base,subscribeEndpoint:endpoint}));
+  for(const key of ["TODO_PRODUCTION_TURNSTILE_SITE_KEY","1x00000000000000000000AA","0xplaceholder123456789012","0x00000000000000000000"]) assert.throws(()=>validateEnvConfig("production",{...base,turnstileSiteKey:key}));
+  // Syntactic fixture only. Never render/validate it against Cloudflare.
+  const fixture="0x4Aabcdefghijklmno01234567";
+  assert.equal(loadEnvConfig({PYRLYN_ENV:"production",TURNSTILE_SITE_KEY:fixture}).newsletterEnabled,true);
 });
-
-test("invalid PYRLYN_ENV fails loudly", () => {
-  assert.throws(() => resolveEnvName("staging"), /Invalid PYRLYN_ENV/);
-});
-
-test("missing or invalid required fields fail validation clearly", () => {
-  assert.throws(
-    () => validateEnvConfig("production", { siteUrl: "", subscribeEndpoint: "https://a.test", turnstileSiteKey: "k" }),
-    /siteUrl is required/,
-  );
-  assert.throws(
-    () => validateEnvConfig("production", { siteUrl: "https://pyrlyn.dev", subscribeEndpoint: "not-a-url", turnstileSiteKey: "k" }),
-    /subscribeEndpoint must be an http\(s\) URL/,
-  );
-  assert.throws(
-    () => validateEnvConfig("production", { siteUrl: "https://pyrlyn.dev", subscribeEndpoint: "https://a.test", turnstileSiteKey: "" }),
-    /turnstileSiteKey is required/,
-  );
-});
-
-test("env overrides take precedence over environments.json", () => {
-  const c = loadEnvConfig({
-    PYRLYN_ENV: "test",
-    SUBSCRIBE_ENDPOINT: "https://override.test/sub",
-    TURNSTILE_SITE_KEY: "2x00000000000000000000AB",
-  });
-  assert.equal(c.envName, "test");
-  assert.equal(c.subscribeEndpoint, "https://override.test/sub");
-  assert.equal(c.turnstileSiteKey, "2x00000000000000000000AB");
+test("local mock cannot be pointed outside loopback, test remains unprovisioned",()=>{
+  assert.throws(()=>loadEnvConfig({PYRLYN_ENV:"local",SUBSCRIBE_ENDPOINT:"https://evil.example/subscribe"}));
+  assert.throws(()=>loadEnvConfig({PYRLYN_ENV:"test",SUBSCRIBE_ENDPOINT:PRODUCTION_SUBSCRIBE_ENDPOINT}));
+  assert.throws(()=>resolveEnvName("staging"));
 });

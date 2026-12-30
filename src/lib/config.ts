@@ -21,6 +21,7 @@ export interface SiteConfig {
   subscribeEndpoint: string;
   /** Cloudflare Turnstile public site key for the selected environment. */
   turnstileSiteKey: string;
+  newsletterEnabled: boolean;
   /** Base path with leading and trailing slash, e.g. "/" or "/landing/". */
   base: string;
   gaMeasurementId: string;
@@ -46,8 +47,9 @@ export function normalizeBase(raw: string | undefined): string {
 
 export function configFromEnv(env: Env): SiteConfig {
   const v = (k: string) => (env[k] ?? "").trim();
-  const envCfg = loadEnvConfig(env);
   const explicitEnv = v("PYRLYN_ENV") !== "";
+  const envCfg = loadEnvConfig(explicitEnv ? env : {...env, SITE_URL: undefined, SUBSCRIBE_ENDPOINT: undefined, TURNSTILE_SITE_KEY: undefined});
+  const newsletterEnabled = explicitEnv && envCfg.newsletterEnabled;
   const ga = v("GA_MEASUREMENT_ID") || GA_FALLBACK;
   const ph = v("POSTHOG_KEY") || POSTHOG_FALLBACK;
   const api = v("API_URL");
@@ -55,8 +57,9 @@ export function configFromEnv(env: Env): SiteConfig {
   return {
     envName: envCfg.envName,
     siteUrl: v("SITE_URL") || (explicitEnv ? envCfg.siteUrl : SITE_URL_DEFAULT),
-    subscribeEndpoint: envCfg.subscribeEndpoint,
-    turnstileSiteKey: envCfg.turnstileSiteKey,
+    subscribeEndpoint: newsletterEnabled ? envCfg.subscribeEndpoint : "",
+    turnstileSiteKey: newsletterEnabled ? envCfg.turnstileSiteKey : "",
+    newsletterEnabled,
     base: normalizeBase(env.SITE_BASE),
     gaMeasurementId: /^G-[A-Z0-9]+$/.test(ga) ? ga : "",
     posthogKey: /^phc_[A-Za-z0-9]+$/.test(ph) ? ph : "",
