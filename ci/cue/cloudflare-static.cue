@@ -1,0 +1,53 @@
+// Manual-only deployment of the checked portable static site artifact.
+package ci
+
+workflows: "cloudflare-static": {
+	name: "cloudflare static"
+	on: workflow_dispatch: inputs: mode: {
+		description: "Upload a preview version or promote the checked build"
+		type:        "choice"
+		required:    true
+		default:     "preview"
+		options:     ["preview", "production"]
+	}
+	permissions: contents: "read"
+	concurrency: {
+		group:                "cloudflare-static"
+		"cancel-in-progress": false
+	}
+	jobs: {
+		build: {
+			if:                "github.ref == 'refs/heads/main'"
+			"runs-on":         "ubuntu-latest"
+			"timeout-minutes": 15
+			steps: [
+				_commonSteps.checkout,
+				_commonSteps.mise,
+				{name: "Check and build static site", run: "mise run ci"},
+				{
+					name: "Upload checked static artifact"
+					uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+					with: {
+						name:                "static-site-${{ github.sha }}"
+						path:                "build/site"
+						"if-no-files-found": "error"
+						"retention-days":    7
+					}
+				},
+			]
+		}
+		deploy: {
+			needs: "build"
+			if:    "github.ref == 'refs/heads/main'"
+			permissions: actions: "read"
+			// Pin the reviewed shared static deployment workflow.
+			uses: "pyrlyn/ci/.github/workflows/cloudflare-static.yml@5f98af1140ca6843b364d1b9660b3ec9c90c045f"
+			with: {
+				worker_name: "${{ vars.CLOUDFLARE_WORKER_NAME }}"
+				account_id:  "${{ vars.CLOUDFLARE_ACCOUNT_ID }}"
+				mode:        "${{ inputs.mode }}"
+			}
+			secrets: cloudflare_api_token: "${{ secrets.CLOUDFLARE_STATIC_API_TOKEN }}"
+		}
+	}
+}
