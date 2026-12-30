@@ -1,0 +1,26 @@
+[
+  {
+    "id": "principle-1",
+    "order": 1,
+    "title": "open by default",
+    "body": "source, docs and project websites are public on github and <project>.pyrlyn.dev."
+  },
+  {
+    "id": "principle-2",
+    "order": 2,
+    "title": "local-first",
+    "body": "tools run on your machine and keep their data there."
+  },
+  {
+    "id": "principle-3",
+    "order": 3,
+    "title": "small and native",
+    "body": "focused tools shipped as native binaries, written in rust, zig, kotlin and swift."
+  },
+  {
+    "id": "principle-4",
+    "order": 4,
+    "title": "measured",
+    "body": "benchmarks and checks are part of the work, not an afterthought."
+  }
+]

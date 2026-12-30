@@ -1,17 +1,13 @@
 ---
 // Pyrlyn company landing v2 header, desktop projects mega-menu (50 public products in 6 categories),
 // and mobile navigation drawer. Matches Figma GQfl2YzqKGdZ19Wavnj6bL (53:192, 53:1388, 53:2790).
-import { DIRECTIONS, TOTAL_PROJECTS } from "../data/landing-v2";
+import { DIRECTIONS, NAV, TOTAL_PROJECTS, directionsInOrder, type NavLink } from "../data/landing-v2";
 import { url } from "../lib/config";
 
-const GITHUB_ORG = "https://github.com/pyrlyn";
-const byId = (id: string) => DIRECTIONS.find((d) => d.id === id)!;
-const aiDir = byId("ai-agents");
-const devtoolsDir = byId("developer-tools");
-const langDir = byId("languages-runtimes");
-const appsDir = byId("desktop-mobile-apps");
-const dataDir = byId("data-storage");
-const netDir = byId("networks");
+const GITHUB_ORG = NAV.github.href;
+const hrefOf = (link: NavLink) => (link.internal ? url(link.href) : link.href);
+const desktopMenu = directionsInOrder(NAV.desktopMenuOrder);
+const mobileMenu = directionsInOrder(NAV.mobileMenuOrder);
 const pad2 = (n: number) => String(n).padStart(2, "0");
 ---
 <header class="v2-header" data-v2-header>
@@ -22,7 +18,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
     </a>
 
     <nav class="v2-nav" aria-label="primary">
-      <a class="v2-nav__link" href="#directions">directions</a>
+      <a class="v2-nav__link" href={hrefOf(NAV.header[0])}>{NAV.header[0].label}</a>
       <button
         type="button"
         class="v2-nav__btn"
@@ -35,16 +31,16 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
           <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <a class="v2-nav__link" href="#open-source">open source</a>
-      <a class="v2-nav__link" href={url("/team")}>team</a>
-      <a class="v2-nav__link" href="#news">news</a>
+      {NAV.header.slice(1).map((link) => (
+        <a class="v2-nav__link" href={hrefOf(link)}>{link.label}</a>
+      ))}
     </nav>
 
     <a class="v2-header__gh" href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
       </svg>
-      <span>github</span>
+      <span>{NAV.github.label}</span>
     </a>
 
     <button
@@ -85,18 +81,18 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
       <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
       </svg>
-      <span>github.com/pyrlyn</span>
+      <span>{NAV.github.menuLabel}</span>
     </a>
   </div>
 
   <div class="v2-megamenu__grid">
     <div>
       <div class="v2-megamenu__group-head">
-        <span>{aiDir.menuTitle}</span>
-        <span class="v2-megamenu__group-count">{pad2(aiDir.projects.length)}</span>
+        <span>{desktopMenu[0].menuTitle}</span>
+        <span class="v2-megamenu__group-count">{pad2(desktopMenu[0].projects.length)}</span>
       </div>
       <ul class="v2-megamenu__list">
-        {aiDir.projects.map((p) => (
+        {desktopMenu[0].projects.map((p) => (
           <li>
             <a class="v2-proj-link" href={p.href} target="_blank" rel="noopener noreferrer">
               {p.logoPath && <img src={url(p.logoPath)} alt="" width="20" height="20" loading="lazy" decoding="async" />}
@@ -109,11 +105,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
     <div>
       <div class="v2-megamenu__group-head">
-        <span>{devtoolsDir.menuTitle}</span>
-        <span class="v2-megamenu__group-count">{pad2(devtoolsDir.projects.length)}</span>
+        <span>{desktopMenu[1].menuTitle}</span>
+        <span class="v2-megamenu__group-count">{pad2(desktopMenu[1].projects.length)}</span>
       </div>
       <ul class="v2-megamenu__list v2-megamenu__list--two">
-        {devtoolsDir.projects.map((p) => (
+        {desktopMenu[1].projects.map((p) => (
           <li>
             <a class="v2-proj-link" href={p.href} target="_blank" rel="noopener noreferrer">
               {p.logoPath && <img src={url(p.logoPath)} alt="" width="20" height="20" loading="lazy" decoding="async" />}
@@ -126,11 +122,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
     <div>
       <div class="v2-megamenu__group-head">
-        <span>{langDir.menuTitle}</span>
-        <span class="v2-megamenu__group-count">{pad2(langDir.projects.length)}</span>
+        <span>{desktopMenu[2].menuTitle}</span>
+        <span class="v2-megamenu__group-count">{pad2(desktopMenu[2].projects.length)}</span>
       </div>
       <ul class="v2-megamenu__list">
-        {langDir.projects.map((p) => (
+        {desktopMenu[2].projects.map((p) => (
           <li>
             <a class="v2-proj-link" href={p.href} target="_blank" rel="noopener noreferrer">
               {p.logoPath && <img src={url(p.logoPath)} alt="" width="20" height="20" loading="lazy" decoding="async" />}
@@ -144,11 +140,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
     <div class="v2-megamenu__stack">
       <div>
         <div class="v2-megamenu__group-head">
-          <span>{appsDir.menuTitle}</span>
-          <span class="v2-megamenu__group-count">{pad2(appsDir.projects.length)}</span>
+          <span>{desktopMenu[3].menuTitle}</span>
+          <span class="v2-megamenu__group-count">{pad2(desktopMenu[3].projects.length)}</span>
         </div>
         <ul class="v2-megamenu__list">
-          {appsDir.projects.map((p) => (
+          {desktopMenu[3].projects.map((p) => (
             <li>
               <a class="v2-proj-link" href={p.href} target="_blank" rel="noopener noreferrer">
                 {p.logoPath && <img src={url(p.logoPath)} alt="" width="20" height="20" loading="lazy" decoding="async" />}
@@ -161,11 +157,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
       <div>
         <div class="v2-megamenu__group-head">
-          <span>{dataDir.menuTitle}</span>
-          <span class="v2-megamenu__group-count">{pad2(dataDir.projects.length)}</span>
+          <span>{desktopMenu[4].menuTitle}</span>
+          <span class="v2-megamenu__group-count">{pad2(desktopMenu[4].projects.length)}</span>
         </div>
         <ul class="v2-megamenu__list">
-          {dataDir.projects.map((p) => (
+          {desktopMenu[4].projects.map((p) => (
             <li>
               <a class="v2-proj-link" href={p.href} target="_blank" rel="noopener noreferrer">
                 {p.logoPath && <img src={url(p.logoPath)} alt="" width="20" height="20" loading="lazy" decoding="async" />}
@@ -178,11 +174,11 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
 
       <div>
         <div class="v2-megamenu__group-head">
-          <span>{netDir.menuTitle}</span>
-          <span class="v2-megamenu__group-count">{pad2(netDir.projects.length)}</span>
+          <span>{desktopMenu[5].menuTitle}</span>
+          <span class="v2-megamenu__group-count">{pad2(desktopMenu[5].projects.length)}</span>
         </div>
         <ul class="v2-megamenu__list">
-          {netDir.projects.map((p) => (
+          {desktopMenu[5].projects.map((p) => (
             <li>
               <a class="v2-proj-link" href={p.href} target="_blank" rel="noopener noreferrer">
                 {p.logoPath && <img src={url(p.logoPath)} alt="" width="20" height="20" loading="lazy" decoding="async" />}
@@ -214,10 +210,9 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
   hidden
 >
   <nav class="v2-mobile-drawer__nav" aria-label="mobile primary">
-    <a href="#directions" data-close-mobile>directions</a>
-    <a href="#open-source" data-close-mobile>open source</a>
-    <a href={url("/team")} data-close-mobile>team</a>
-    <a href="#news" data-close-mobile>news</a>
+    {NAV.mobile.map((link) => (
+      <a href={hrefOf(link)} data-close-mobile>{link.label}</a>
+    ))}
   </nav>
 
   <div class="v2-mobile-drawer__proj-head">
@@ -228,7 +223,7 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
     <span class="v2-mobile-drawer__proj-sub">grouped by direction</span>
   </div>
 
-  {[aiDir, devtoolsDir, langDir, appsDir, dataDir, netDir].map((dir) => (
+  {mobileMenu.map((dir) => (
     <div class="v2-mobile-drawer__group">
       <div class="v2-megamenu__group-head">
         <span>{dir.menuTitle}</span>

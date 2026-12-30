@@ -1,0 +1,91 @@
+[
+  {
+    "id": "ai-agents",
+    "title": "ai & agents",
+    "menuTitle": "ai & agents",
+    "heroSummary": "coding agents, local models, voice",
+    "description": "coding agents, local model runners and inference, voice agents and task tracking for agents.",
+    "icon": "ai",
+    "previewSlugs": [
+      "aulo",
+      "cox",
+      "rtok",
+      "runa",
+      "tern"
+    ],
+    "order": 1
+  },
+  {
+    "id": "networks",
+    "title": "telecommunications & networks",
+    "menuTitle": "networks & servers",
+    "heroSummary": "servers, protocols, connected systems",
+    "description": "networking and server software: web servers, reverse proxies and modern protocols such as http/2, http/3 and quic.",
+    "icon": "network",
+    "previewSlugs": [
+      "zhttpd"
+    ],
+    "order": 2
+  },
+  {
+    "id": "developer-tools",
+    "title": "developer tools",
+    "menuTitle": "developer tools",
+    "heroSummary": "cli, build, editors, testing",
+    "description": "command-line tools, package managers, build caches, ides, editor extensions, testing and benchmarks.",
+    "icon": "devtools",
+    "previewSlugs": [
+      "benchcharts",
+      "cargo-slim",
+      "ketch",
+      "cross-kit",
+      "weft"
+    ],
+    "order": 3
+  },
+  {
+    "id": "languages-runtimes",
+    "title": "languages & runtimes",
+    "menuTitle": "languages & runtimes",
+    "heroSummary": "compilers, backends, runtimes",
+    "description": "compilers and compiler backends, jit and aot code generation, runtimes, garbage collection and concurrency.",
+    "icon": "languages",
+    "previewSlugs": [
+      "kwa",
+      "spindle",
+      "zdaslang",
+      "zgo",
+      "zrust"
+    ],
+    "order": 4
+  },
+  {
+    "id": "desktop-mobile-apps",
+    "title": "desktop & mobile apps",
+    "menuTitle": "desktop & mobile apps",
+    "heroSummary": "mail, terminals, git, utilities",
+    "description": "end-user and desktop apps: mail, terminals, git clients, remote desktop and keyboard utilities.",
+    "icon": "apps",
+    "previewSlugs": [
+      "bindcalm",
+      "desk-pair",
+      "keel",
+      "mailune",
+      "vesper"
+    ],
+    "order": 5
+  },
+  {
+    "id": "data-storage",
+    "title": "data & storage",
+    "menuTitle": "data & storage",
+    "heroSummary": "embedded databases, extensions",
+    "description": "embedded databases, sqlite extensions and orm code generation for many languages.",
+    "icon": "data",
+    "previewSlugs": [
+      "sqlitex",
+      "zite"
+    ],
+    "order": 6
+  }
+]

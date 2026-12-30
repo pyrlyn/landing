@@ -1,0 +1,304 @@
+[
+  {
+    "id": "aulo",
+    "name": "aulo",
+    "category": "ai-agents",
+    "logo": "logos/aulo.svg"
+  },
+  {
+    "id": "cox",
+    "name": "cox",
+    "category": "ai-agents",
+    "logo": "logos/cox.svg"
+  },
+  {
+    "id": "inference-keel",
+    "name": "inference-keel",
+    "category": "ai-agents",
+    "logo": "logos/inference-keel.svg"
+  },
+  {
+    "id": "issuno",
+    "name": "issuno",
+    "category": "ai-agents",
+    "logo": "logos/issuno.svg"
+  },
+  {
+    "id": "k-sense",
+    "name": "k-sense",
+    "category": "ai-agents",
+    "logo": "logos/k-sense.svg"
+  },
+  {
+    "id": "octo",
+    "name": "octo",
+    "category": "ai-agents",
+    "logo": "logos/octo.svg"
+  },
+  {
+    "id": "octo-computer-use",
+    "name": "octo-computer-use",
+    "category": "ai-agents",
+    "logo": "logos/octo-computer-use.svg"
+  },
+  {
+    "id": "rtok",
+    "name": "rtok",
+    "category": "ai-agents",
+    "logo": "logos/rtok.svg",
+    "url": "https://rtok.dev"
+  },
+  {
+    "id": "runa",
+    "name": "runa",
+    "category": "ai-agents",
+    "logo": "logos/runa.svg"
+  },
+  {
+    "id": "tern",
+    "name": "tern",
+    "category": "ai-agents",
+    "logo": "logos/tern.svg"
+  },
+  {
+    "id": "zhttpd",
+    "name": "zhttpd",
+    "category": "networks",
+    "logo": "logos/zhttpd.svg"
+  },
+  {
+    "id": "benchcharts",
+    "name": "benchcharts",
+    "category": "developer-tools",
+    "logo": "logos/benchcharts.svg"
+  },
+  {
+    "id": "cargo-slim",
+    "name": "cargo-slim",
+    "category": "developer-tools",
+    "logo": "logos/cargo-slim.svg"
+  },
+  {
+    "id": "control-lima",
+    "name": "control-lima",
+    "category": "developer-tools",
+    "logo": "logos/control-lima.svg"
+  },
+  {
+    "id": "cross-kit",
+    "name": "cross-kit",
+    "category": "developer-tools",
+    "logo": "logos/cross-kit.svg"
+  },
+  {
+    "id": "diffhive",
+    "name": "diffhive",
+    "category": "developer-tools",
+    "logo": "logos/diffhive.svg"
+  },
+  {
+    "id": "injecta-swift",
+    "name": "injecta-swift",
+    "category": "developer-tools",
+    "logo": "logos/injecta-swift.svg"
+  },
+  {
+    "id": "kerf",
+    "name": "kerf",
+    "category": "developer-tools",
+    "logo": "logos/kerf.svg"
+  },
+  {
+    "id": "ketch",
+    "name": "ketch",
+    "category": "developer-tools",
+    "logo": "logos/ketch.svg"
+  },
+  {
+    "id": "kmp-graal-native",
+    "name": "kmp-graal-native",
+    "category": "developer-tools",
+    "logo": "logos/kmp-graal-native.svg"
+  },
+  {
+    "id": "penpotx",
+    "name": "penpotx",
+    "category": "developer-tools",
+    "logo": "logos/penpotx.svg"
+  },
+  {
+    "id": "pixel-diff",
+    "name": "pixel-diff",
+    "category": "developer-tools",
+    "logo": "logos/pixel-diff.svg"
+  },
+  {
+    "id": "prismax",
+    "name": "prismax",
+    "category": "developer-tools",
+    "logo": "logos/prismax.svg"
+  },
+  {
+    "id": "procwatch",
+    "name": "procwatch",
+    "category": "developer-tools",
+    "logo": "logos/procwatch.svg"
+  },
+  {
+    "id": "rustx",
+    "name": "rustx",
+    "category": "developer-tools",
+    "logo": "logos/rustx.svg"
+  },
+  {
+    "id": "s3-build-cache",
+    "name": "s3-build-cache",
+    "category": "developer-tools",
+    "logo": "logos/s3-build-cache.svg"
+  },
+  {
+    "id": "tessera",
+    "name": "tessera",
+    "category": "developer-tools",
+    "logo": "logos/tessera.svg"
+  },
+  {
+    "id": "viewlith",
+    "name": "viewlith",
+    "category": "developer-tools",
+    "logo": null
+  },
+  {
+    "id": "vistudio",
+    "name": "vistudio",
+    "category": "developer-tools",
+    "logo": "logos/vistudio.svg"
+  },
+  {
+    "id": "weft",
+    "name": "weft",
+    "category": "developer-tools",
+    "logo": "logos/weft.svg"
+  },
+  {
+    "id": "zbmk",
+    "name": "zbmk",
+    "category": "developer-tools",
+    "logo": "logos/zbmk.svg"
+  },
+  {
+    "id": "kwa",
+    "name": "kwa",
+    "category": "languages-runtimes",
+    "logo": "logos/kwa.svg"
+  },
+  {
+    "id": "spindle",
+    "name": "spindle",
+    "category": "languages-runtimes",
+    "logo": "logos/spindle.svg"
+  },
+  {
+    "id": "stator",
+    "name": "stator",
+    "category": "languages-runtimes",
+    "logo": "logos/stator.svg"
+  },
+  {
+    "id": "zdaslang",
+    "name": "zdaslang",
+    "category": "languages-runtimes",
+    "logo": "logos/zdaslang.svg"
+  },
+  {
+    "id": "zgc",
+    "name": "zgc",
+    "category": "languages-runtimes",
+    "logo": "logos/zgc.svg"
+  },
+  {
+    "id": "zgo",
+    "name": "zgo",
+    "category": "languages-runtimes",
+    "logo": "logos/zgo.svg"
+  },
+  {
+    "id": "zjar",
+    "name": "zjar",
+    "category": "languages-runtimes",
+    "logo": "logos/zjar.svg"
+  },
+  {
+    "id": "zjit",
+    "name": "zjit",
+    "category": "languages-runtimes",
+    "logo": "logos/zjit.svg"
+  },
+  {
+    "id": "zkotlin",
+    "name": "zkotlin",
+    "category": "languages-runtimes",
+    "logo": "logos/zkotlin.svg"
+  },
+  {
+    "id": "zllvm",
+    "name": "zllvm",
+    "category": "languages-runtimes",
+    "logo": "logos/zllvm.svg"
+  },
+  {
+    "id": "zpython",
+    "name": "zpython",
+    "category": "languages-runtimes",
+    "logo": "logos/zpython.svg"
+  },
+  {
+    "id": "zrust",
+    "name": "zrust",
+    "category": "languages-runtimes",
+    "logo": "logos/zrust.svg"
+  },
+  {
+    "id": "bindcalm",
+    "name": "bindcalm",
+    "category": "desktop-mobile-apps",
+    "logo": "logos/bindcalm.svg"
+  },
+  {
+    "id": "desk-pair",
+    "name": "desk-pair",
+    "category": "desktop-mobile-apps",
+    "logo": "logos/desk-pair.svg"
+  },
+  {
+    "id": "keel",
+    "name": "keel",
+    "category": "desktop-mobile-apps",
+    "logo": "logos/keel.svg"
+  },
+  {
+    "id": "mailune",
+    "name": "mailune",
+    "category": "desktop-mobile-apps",
+    "logo": "logos/mailune.svg",
+    "url": "https://mailune.app"
+  },
+  {
+    "id": "vesper",
+    "name": "vesper",
+    "category": "desktop-mobile-apps",
+    "logo": "logos/vesper.svg"
+  },
+  {
+    "id": "sqlitex",
+    "name": "sqlitex",
+    "category": "data-storage",
+    "logo": "logos/sqlitex.svg"
+  },
+  {
+    "id": "zite",
+    "name": "zite",
+    "category": "data-storage",
+    "logo": "logos/zite.svg"
+  }
+]
