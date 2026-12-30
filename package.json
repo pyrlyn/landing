@@ -14,7 +14,8 @@
     "preview": "astro preview --port 4321",
     "typecheck": "astro sync && tsc --noEmit --runExternalCode",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "check": "node --experimental-strip-types scripts/check-site.ts"
+    "check": "node --experimental-strip-types scripts/check-site.ts",
+    "mock:subscribe": "node scripts/mock-subscribe.mjs"
   },
   "dependencies": {
     "@pyrlyn/brand": "github:pyrlyn/brand#efda9f2bfddff51111958811bdf921ba62a1da73",

@@ -1,0 +1,54 @@
+---
+// Pyrlyn company landing v2 footer — matches Figma 53:583.
+import { DIRECTIONS, NAV } from "../data/landing-v2";
+import { url } from "../lib/config";
+
+const GITHUB_ORG = NAV.github.href;
+---
+<footer class="v2-footer">
+  <div class="v2-wrap">
+    <div class="v2-footer__grid">
+      <div>
+        <a class="v2-brand" href={url("/")} aria-label="pyrlyn home">
+          <img src={url("/pyrlyn/pyrlyn-mark-on-dark.svg")} alt="" width="28" height="28" decoding="async" />
+          <span>pyrlyn</span>
+        </a>
+        <p class="v2-footer__tagline">
+          a software company working across ai, networks, developer tools, languages and apps.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="v2-footer__col-title">directions</h3>
+        <ul class="v2-footer__links">
+          {DIRECTIONS.map((d) => (
+            <li><a href={`#dir-${d.id}`}>{d.title}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="v2-footer__col-title">projects</h3>
+        <ul class="v2-footer__links">
+          <li><button type="button" data-open-projects>all projects</button></li>
+          <li><a href={GITHUB_ORG} target="_blank" rel="noopener noreferrer">{NAV.github.menuLabel}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="v2-footer__col-title">company</h3>
+        <ul class="v2-footer__links">
+          <li><a href={url("/team")}>team</a></li>
+          <li><a href={url("/support")}>support</a></li>
+          <li><a href="#open-source">open source</a></li>
+          <li><a href="#news">subscribe to news</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="v2-footer__bottom">
+      <span>© 2026 pyrlyn</span>
+      <span>pyrlyn.dev</span>
+    </div>
+  </div>
+</footer>

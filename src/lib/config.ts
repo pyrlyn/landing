@@ -1,6 +1,7 @@
 // Build-time site config, read from the environment. Only public values belong here: the Algolia key
 // must be search-only, never the Admin key. The GA4 / PostHog fallbacks are the site's public IDs;
 // set GA_MEASUREMENT_ID or POSTHOG_KEY to "off" to disable one.
+import { loadEnvConfig, type PyrlynEnv } from "./env-config.ts";
 
 const GA_FALLBACK = "G-61CRNDXXYK";
 const POSTHOG_FALLBACK = "phc_oirHFL4DjcX7uyo2fmEaiXB3KA25Qyv8HoAbVEv32xkH";
@@ -12,8 +13,14 @@ export const MAILUNE_URL_DEFAULT = "https://mailune.app/";
 const HTTP_URL = /^https?:\/\/\S+$/;
 
 export interface SiteConfig {
+  /** Selected runtime environment (local | test | production) from PYRLYN_ENV. */
+  envName: PyrlynEnv;
   /** Absolute origin, e.g. https://pyrlyn.dev */
   siteUrl: string;
+  /** Newsletter subscribe POST endpoint for the selected environment. */
+  subscribeEndpoint: string;
+  /** Cloudflare Turnstile public site key for the selected environment. */
+  turnstileSiteKey: string;
   /** Base path with leading and trailing slash, e.g. "/" or "/landing/". */
   base: string;
   gaMeasurementId: string;
@@ -39,12 +46,17 @@ export function normalizeBase(raw: string | undefined): string {
 
 export function configFromEnv(env: Env): SiteConfig {
   const v = (k: string) => (env[k] ?? "").trim();
+  const envCfg = loadEnvConfig(env);
+  const explicitEnv = v("PYRLYN_ENV") !== "";
   const ga = v("GA_MEASUREMENT_ID") || GA_FALLBACK;
   const ph = v("POSTHOG_KEY") || POSTHOG_FALLBACK;
   const api = v("API_URL");
   const mailune = v("MAILUNE_URL");
   return {
-    siteUrl: v("SITE_URL") || SITE_URL_DEFAULT,
+    envName: envCfg.envName,
+    siteUrl: v("SITE_URL") || (explicitEnv ? envCfg.siteUrl : SITE_URL_DEFAULT),
+    subscribeEndpoint: envCfg.subscribeEndpoint,
+    turnstileSiteKey: envCfg.turnstileSiteKey,
     base: normalizeBase(env.SITE_BASE),
     gaMeasurementId: /^G-[A-Z0-9]+$/.test(ga) ? ga : "",
     posthogKey: /^phc_[A-Za-z0-9]+$/.test(ph) ? ph : "",

@@ -1,0 +1,61 @@
+{
+  "header": [
+    {
+      "label": "directions",
+      "href": "#directions"
+    },
+    {
+      "label": "open source",
+      "href": "#open-source"
+    },
+    {
+      "label": "team",
+      "href": "/team",
+      "internal": true
+    },
+    {
+      "label": "news",
+      "href": "#news"
+    }
+  ],
+  "mobile": [
+    {
+      "label": "directions",
+      "href": "#directions"
+    },
+    {
+      "label": "open source",
+      "href": "#open-source"
+    },
+    {
+      "label": "team",
+      "href": "/team",
+      "internal": true
+    },
+    {
+      "label": "news",
+      "href": "#news"
+    }
+  ],
+  "github": {
+    "href": "https://github.com/pyrlyn",
+    "label": "github",
+    "menuLabel": "github.com/pyrlyn"
+  },
+  "desktopMenuOrder": [
+    "ai-agents",
+    "developer-tools",
+    "languages-runtimes",
+    "desktop-mobile-apps",
+    "data-storage",
+    "networks"
+  ],
+  "mobileMenuOrder": [
+    "ai-agents",
+    "developer-tools",
+    "languages-runtimes",
+    "desktop-mobile-apps",
+    "data-storage",
+    "networks"
+  ]
+}
