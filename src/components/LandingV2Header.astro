@@ -209,6 +209,12 @@ const pad2 = (n: number) => String(n).padStart(2, "0");
   data-mobile-drawer
   hidden
 >
+  <nav class="v2-mobile-drawer__nav" aria-label="mobile primary">
+    {NAV.mobile.map((link) => (
+      <a href={hrefOf(link)} data-close-mobile>{link.label}</a>
+    ))}
+  </nav>
+
   <div class="v2-mobile-drawer__proj-head">
     <div class="v2-mobile-drawer__proj-title">
       <span>projects</span>
