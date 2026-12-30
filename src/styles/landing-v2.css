@@ -1333,3 +1333,8 @@ html[data-theme="company-v2"] .bg-mesh {
   outline: 2px solid var(--v2-accent);
   outline-offset: 2px;
 }
+
+/* Explicit newsletter-purpose consent and non-interactive honeypot. */
+.v2-nl-consent { display: flex; align-items: flex-start; gap: 10px; color: var(--v2-fg-strong); font-size: 14px; line-height: 1.5; }
+.v2-nl-consent input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: currentColor; }
+.v2-nl-trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

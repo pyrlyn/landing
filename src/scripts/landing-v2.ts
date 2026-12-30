@@ -1,15 +1,17 @@
 export {};
 import { isValidEmail } from "../lib/email.ts";
+import { acceptedNewsletterReceipt, newsletterError, newsletterPayload } from "../lib/newsletter.ts";
 // Client-side interactivity for Pyrlyn company landing v2:
 // 1. Accessible projects mega-menu + mobile drawer (aria-expanded, Esc, scrim click, focus return)
 // 2. Newsletter form with Cloudflare Turnstile explicit widget, client validation, double-submit guard,
-//    double opt-in confirmation, and server/network error handling.
+//    neutral receipt, and server/network error handling.
 
 interface TurnstileApi {
   render: (
     container: HTMLElement,
     options: {
       sitekey: string;
+      action?: string;
       theme?: "light" | "dark" | "auto";
       size?: "normal" | "compact" | "flexible";
       callback?: (token: string) => void;
@@ -146,10 +148,12 @@ function initNewsletter(): void {
   const serverError = shell.querySelector<HTMLElement>("[data-nl-server-error]");
   const serverErrorText = shell.querySelector<HTMLElement>("[data-nl-server-error-text]");
   const successBox = shell.querySelector<HTMLElement>("[data-nl-success]");
-  const confirmedEmail = shell.querySelector<HTMLElement>("[data-nl-confirmed-email]");
+  const consent = shell.querySelector<HTMLInputElement>("[data-nl-consent]");
+  const website = shell.querySelector<HTMLInputElement>("[data-nl-website]");
   const resetBtn = shell.querySelector<HTMLButtonElement>("[data-nl-reset]");
 
-  if (!form || !emailInput || !submitBtn || !captchaBox) return;
+  if (!form || !emailInput || !submitBtn || !captchaBox || !consent || !website) return;
+  if (shell.dataset.enabled !== "true" || !endpoint || !sitekey) return;
 
   let turnstileToken = "";
   let widgetId: string | undefined;
@@ -167,7 +171,7 @@ function initNewsletter(): void {
     submitBtn.removeAttribute("aria-busy");
     submitLabel.textContent = "subscribe";
     submitArrow.hidden = false;
-    submitBtn.disabled = turnstileToken === "";
+    submitBtn.disabled = turnstileToken === "" || !consent?.checked;
   }
 
   function showEmailError(msg: string): void {
@@ -207,6 +211,7 @@ function initNewsletter(): void {
     }
     widgetId = window.turnstile.render(captchaBox, {
       sitekey,
+      action: "subscribe",
       theme: "dark",
       size: "compact",
       callback: (token: string) => {
@@ -261,6 +266,7 @@ function initNewsletter(): void {
     clearServerError();
   });
 
+  consent.addEventListener("change", syncButtonState);
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (isSubmitting) return;
@@ -284,6 +290,11 @@ function initNewsletter(): void {
       return;
     }
 
+    const payload = newsletterPayload(email, turnstileToken, consent.checked, website.value);
+    if (!payload) {
+      showServerError("please enter a valid email, agree to processing and complete the security check.");
+      return;
+    }
     isSubmitting = true;
     syncButtonState();
 
@@ -291,29 +302,22 @@ function initNewsletter(): void {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          email,
-          turnstileToken,
-          source: "pyrlyn.dev",
-        }),
+        body: JSON.stringify(payload),
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout(10000),
       });
 
-      if (response.ok) {
-        if (confirmedEmail) confirmedEmail.textContent = email;
+      if (await acceptedNewsletterReceipt(response)) {
         form.hidden = true;
         if (successBox) successBox.hidden = false;
+        turnstileToken = "";
+        emailInput.value = "";
+        consent.checked = false;
         return;
       }
 
-      let message = "could not complete your subscription. please try again.";
-      try {
-        const data = (await response.json()) as { error?: unknown };
-        if (typeof data?.error === "string" && data.error.trim()) {
-          message = data.error.trim();
-        }
-      } catch {
-        // Non-JSON error body; keep fallback message.
-      }
+      const message = newsletterError(response.status);
       showServerError(message);
       turnstileToken = "";
       if (widgetId !== undefined) window.turnstile?.reset(widgetId);
@@ -335,6 +339,8 @@ function initNewsletter(): void {
     if (successBox) successBox.hidden = true;
     form.hidden = false;
     emailInput.value = "";
+    consent.checked = false;
+    website.value = "";
     clearEmailError();
     clearServerError();
     turnstileToken = "";

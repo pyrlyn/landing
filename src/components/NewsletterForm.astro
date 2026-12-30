@@ -1,7 +1,7 @@
 ---
 // Newsletter subscription form with Cloudflare Turnstile (explicit render, compact dark widget).
 // Matches Figma state sheet 57:1198: default, focus, invalid email, captcha pending, loading,
-// success (double opt-in), server/network error, disabled, mobile 390.
+// successful receipt, server/network error, disabled, mobile 390.
 import { CFG } from "../lib/config";
 ---
 <div
@@ -10,19 +10,21 @@ import { CFG } from "../lib/config";
   data-endpoint={CFG.subscribeEndpoint}
   data-sitekey={CFG.turnstileSiteKey}
   data-env={CFG.envName}
+  data-enabled={CFG.newsletterEnabled ? "true" : "false"}
 >
-  <form class="v2-nl-form" data-nl-form novalidate>
+  <form class="v2-nl-form" data-nl-form novalidate method="post">
     <div class="v2-nl-field">
       <label class="v2-nl-label" for="newsletter-email">email address</label>
       <div class="v2-nl-row">
         <input
           id="newsletter-email"
-          name="email"
           type="email"
           autocomplete="email"
           inputmode="email"
           placeholder="you@example.com"
           required
+          maxlength="254"
+          disabled={!CFG.newsletterEnabled}
           class="v2-nl-input"
           data-nl-email
           aria-invalid="false"
@@ -47,10 +49,15 @@ import { CFG } from "../lib/config";
       </div>
     </div>
 
+    <label class="v2-nl-consent">
+      <input type="checkbox" data-nl-consent required disabled={!CFG.newsletterEnabled} />
+      <span>i agree to pyrlyn storing and processing my email to manage my newsletter interest.</span>
+    </label>
+    <input type="text" data-nl-website class="v2-nl-trap" tabindex="-1" aria-hidden="true" autocomplete="off" aria-label="Leave empty" disabled={!CFG.newsletterEnabled} />
     <div class="v2-nl-turnstile-wrap">
       <div class="v2-nl-turnstile-box" data-nl-turnstile></div>
       <p class="v2-nl-hint" data-nl-captcha-hint aria-live="polite">
-        you can subscribe once the security check is complete.
+        {CFG.newsletterEnabled ? "you can subscribe once the security check is complete and you agree to processing." : "newsletter requests are not available yet."}
       </p>
     </div>
 
@@ -63,7 +70,7 @@ import { CFG } from "../lib/config";
     </div>
 
     <p class="v2-nl-privacy">
-      we use your email only for this newsletter and never share it. you can unsubscribe at any time.
+      we collect newsletter interest only. this does not confirm a mailing-list subscription or send an email.
     </p>
   </form>
 
@@ -74,12 +81,12 @@ import { CFG } from "../lib/config";
         <path d="M3.5 6l6.5 4.8L16.5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
     </div>
-    <h3 class="v2-nl-success__title">check your inbox to confirm</h3>
+    <h3 class="v2-nl-success__title">request received</h3>
     <p class="v2-nl-success__body">
-      we sent a confirmation link to <strong data-nl-confirmed-email style="color:var(--v2-fg-strong)">you@example.com</strong>. your subscription starts only after you open it.
+      thank you. your newsletter interest request was received. this does not confirm an email subscription.
     </p>
     <p class="v2-nl-success__sub">
-      didn’t get it? check your spam folder or <button type="button" class="v2-nl-reset" data-nl-reset>try a different email</button>.
+      <button type="button" class="v2-nl-reset" data-nl-reset>submit another request</button>.
     </p>
   </div>
 </div>

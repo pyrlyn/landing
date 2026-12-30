@@ -25,6 +25,20 @@ workflows: "cloudflare-static": {
 				_commonSteps.mise,
 				{name: "Check and build static site", run: "mise run ci"},
 				{
+					name: "Build and check production newsletter configuration"
+					if:   "inputs.mode == 'production'"
+					env: {
+						PYRLYN_ENV:         "production"
+						TURNSTILE_SITE_KEY: "${{ vars.PYRLYN_TURNSTILE_SITE_KEY }}"
+					}
+					run: """
+						set -euo pipefail
+						[[ -n "$TURNSTILE_SITE_KEY" ]] || { echo "Missing approved public PYRLYN_TURNSTILE_SITE_KEY" >&2; exit 1; }
+						mise exec -- pnpm run build
+						mise exec -- pnpm run check
+						"""
+				},
+				{
 					name: "Upload checked static artifact"
 					uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 					with: {

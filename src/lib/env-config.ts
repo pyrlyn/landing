@@ -15,12 +15,16 @@ export interface EnvConfigEntry {
 
 export interface ResolvedEnvConfig extends EnvConfigEntry {
   envName: PyrlynEnv;
+  newsletterEnabled: boolean;
 }
 
 export type EnvironmentsMap = Record<PyrlynEnv, EnvConfigEntry>;
 
 const VALID_ENVS: readonly PyrlynEnv[] = ["local", "test", "production"];
 const HTTP_URL = /^https?:\/\/\S+$/;
+export const PRODUCTION_SUBSCRIBE_ENDPOINT = "https://subscriptions.pyrlyn.dev/v1/subscriptions";
+const LOCAL_TEST_KEY = "1x00000000000000000000AA";
+const PRODUCTION_PUBLIC_KEY = /^0x[A-Za-z0-9_-]{16,126}$/;
 
 function defaultConfigPath(): string {
   const cwdPath = resolve(process.cwd(), "config/environments.json");
@@ -49,16 +53,31 @@ export function validateEnvConfig(envName: PyrlynEnv, entry: Partial<EnvConfigEn
   if (!siteUrl) errors.push("siteUrl is required");
   else if (!HTTP_URL.test(siteUrl)) errors.push(`siteUrl must be an http(s) URL (got "${siteUrl}")`);
 
-  if (!subscribeEndpoint) errors.push("subscribeEndpoint is required");
-  else if (!HTTP_URL.test(subscribeEndpoint)) errors.push(`subscribeEndpoint must be an http(s) URL (got "${subscribeEndpoint}")`);
-
-  if (!turnstileSiteKey) errors.push("turnstileSiteKey is required");
+  let newsletterEnabled = false;
+  if (envName === "production") {
+    if (siteUrl !== "https://pyrlyn.dev") errors.push("production siteUrl must be https://pyrlyn.dev");
+    if (subscribeEndpoint !== PRODUCTION_SUBSCRIBE_ENDPOINT) errors.push("production subscribeEndpoint must be the reviewed HTTPS /v1/subscriptions endpoint");
+    if (turnstileSiteKey && (!PRODUCTION_PUBLIC_KEY.test(turnstileSiteKey) || /todo|placeholder|example|changeme|^0x0+$/i.test(turnstileSiteKey)))
+      errors.push("production turnstileSiteKey must be a configured public production site key, not a placeholder or test key");
+    newsletterEnabled = Boolean(turnstileSiteKey);
+  } else if (envName === "local") {
+    const loopback = (raw: string, path: string): boolean => {
+      try { const u = new URL(raw); return u.protocol === "http:" && ["localhost","127.0.0.1","[::1]"].includes(u.hostname) && u.pathname === path && !u.username && !u.password && !u.search && !u.hash; }
+      catch { return false; }
+    };
+    if (!loopback(siteUrl, "/")) errors.push("local siteUrl must be an HTTP loopback URL");
+    if (!loopback(subscribeEndpoint, "/subscribe")) errors.push("local subscribeEndpoint must be an HTTP loopback /subscribe URL");
+    if (turnstileSiteKey !== LOCAL_TEST_KEY) errors.push("local development must use the approved test site key");
+    newsletterEnabled = true;
+  } else {
+    if (subscribeEndpoint || turnstileSiteKey) errors.push("test newsletter endpoint and widget are not provisioned");
+  }
 
   if (errors.length > 0) {
     throw new Error(`Invalid config for PYRLYN_ENV="${envName}": ${errors.join("; ")}`);
   }
 
-  return { envName, siteUrl, subscribeEndpoint, turnstileSiteKey };
+  return { envName, siteUrl, subscribeEndpoint: newsletterEnabled ? subscribeEndpoint : "", turnstileSiteKey: newsletterEnabled ? turnstileSiteKey : "", newsletterEnabled };
 }
 
 export function resolveEnvName(raw: string | undefined): PyrlynEnv {

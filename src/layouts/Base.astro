@@ -102,7 +102,7 @@ const footerLinks = [
 >
 <Fragment slot="head">
   {analytics && analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}
-  {turnstile && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
+  {turnstile && CFG.newsletterEnabled && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
 </Fragment>
 <Fragment slot="header">
 {!bare && (companyV2 ? (

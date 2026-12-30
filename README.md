@@ -225,48 +225,37 @@ Those notes describe the Kotlin build this site had at the time. Since the move 
 directory, routes and HTML are unchanged, so the steps below apply with the new build command.
 
 
-## Environments and newsletter subscription
+## Environments and newsletter interest
 
-The company landing page (`/`) includes a newsletter subscription form protected by Cloudflare Turnstile (`https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`).
+The company landing newsletter form records interest, not confirmed mailing-list membership.
+No email or confirmation link is sent by the intake API. The explicit consent checkbox is for
+storage and processing of the address for newsletter interest; submitting does not prove address ownership.
 
-### Switching environments (`PYRLYN_ENV`)
+- Default builds, `PYRLYN_ENV=test`, and production builds without an approved public widget key
+  render the form disabled and do not load the Turnstile script.
+- `PYRLYN_ENV=local` enables the loopback-only mock and public test widget, for synthetic fixtures.
+- `PYRLYN_ENV=production` requires the canonical site and the exact
+  `https://subscriptions.pyrlyn.dev/v1/subscriptions` endpoint. Enable only after the API accepts
+  the Pyrlyn tenant, the `newsletter-interest-v1` migration is applied, and an approved real
+  Turnstile widget/hostname site key is injected. Never use a test key or an unapproved widget.
+  The manual Cloudflare workflow uses the public repository variable `PYRLYN_TURNSTILE_SITE_KEY`
+  only for the explicit production mode; its preview and ordinary builds keep the form disabled.
 
-Per-environment settings live in `config/environments.json` and are validated at build time by `src/lib/env-config.ts`. Select an environment with `PYRLYN_ENV`:
-
-| `PYRLYN_ENV` | Default `siteUrl` | Default `subscribeEndpoint` | Default `turnstileSiteKey` |
-| --- | --- | --- | --- |
-| `local` (default) | `http://localhost:4321` | `http://127.0.0.1:8787/subscribe` | `1x00000000000000000000AA` (Cloudflare always-pass test key) |
-| `test` | `https://test.pyrlyn.dev` | `https://TODO-test-subscribe.pyrlyn.dev/subscribe` | `1x00000000000000000000AA` (Cloudflare always-pass test key) |
-| `production` | `https://pyrlyn.dev` | `https://TODO-subscribe.pyrlyn.dev/subscribe` | `TODO_PRODUCTION_TURNSTILE_SITE_KEY` |
-
-You can override individual values at build time with `SITE_URL`, `SUBSCRIBE_ENDPOINT`, and `TURNSTILE_SITE_KEY`. Missing or invalid required fields fail the build immediately.
-
-```bash
-# Local development with the dependency-free mock subscribe server
-pnpm run mock:subscribe          # listens on http://127.0.0.1:8787/subscribe
-PYRLYN_ENV=local pnpm run dev    # serves on http://localhost:4321
-
-# Build for test or production
-PYRLYN_ENV=test pnpm run build
-PYRLYN_ENV=production SUBSCRIBE_ENDPOINT=https://... TURNSTILE_SITE_KEY=... pnpm run build
-```
-
-### Subscribe endpoint contract
-
-The form sends a `POST` request with `Content-Type: application/json`:
+### Contract
 
 ```json
-{
-  "email": "you@example.com",
-  "turnstileToken": "<cloudflare-turnstile-token>",
-  "source": "pyrlyn.dev"
-}
+{"email":"fixture@example.invalid","domain":"pyrlyn.dev","consent":true,"consent_version":"newsletter-interest-v1","website":"","turnstileToken":"<fresh-token>"}
 ```
 
-- **Success (`2xx`):** switches the form to the double opt-in confirmation state (`"check your inbox to confirm"`).
-- **Error (non-`2xx` or network error):** reads `{ "error": "..." }` from the JSON response body when present, displays it in an assertive alert banner, and resets Turnstile for retry.
-- **Local mock test emails** (when running `pnpm run mock:subscribe`): any valid email returns `200`; `error@example.com` / `500@example.com` returns `500`; `rate@example.com` returns `429`; `slow@example.com` adds a 1.2s delay.
-- **Local mock CORS:** accepts browser requests only from local `http` origins (`localhost`, `127.0.0.1`, `[::1]`, any port). To allow other origins, set `MOCK_ALLOWED_ORIGINS` to a comma-separated list when starting the mock server.
+The endpoint returns HTTP 202 with `{"ok":true}` for receipt only. The client uses fixed
+error messages, omits credentials, rejects redirects, and resets Turnstile for a fresh retry.
+No personal addresses are logged by the loopback mock. Mock fixtures use synthetic data only.
+
+```sh
+pnpm run mock:subscribe
+PYRLYN_ENV=local pnpm run dev
+```
+
 
 ### Site and how to deploy
 

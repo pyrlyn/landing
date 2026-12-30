@@ -6,12 +6,12 @@
   },
   "test": {
     "siteUrl": "https://test.pyrlyn.dev",
-    "subscribeEndpoint": "https://TODO-test-subscribe.pyrlyn.dev/subscribe",
-    "turnstileSiteKey": "1x00000000000000000000AA"
+    "subscribeEndpoint": "",
+    "turnstileSiteKey": ""
   },
   "production": {
     "siteUrl": "https://pyrlyn.dev",
-    "subscribeEndpoint": "https://TODO-subscribe.pyrlyn.dev/subscribe",
-    "turnstileSiteKey": "TODO_PRODUCTION_TURNSTILE_SITE_KEY"
+    "subscribeEndpoint": "https://subscriptions.pyrlyn.dev/v1/subscriptions",
+    "turnstileSiteKey": ""
   }
 }
