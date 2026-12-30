@@ -13,6 +13,11 @@ name: cloudflare static
         options:
           - preview
           - production
+      build_only:
+        description: Build and check the artifact without calling Cloudflare
+        type: boolean
+        required: false
+        default: false
 concurrency:
   group: cloudflare-static
   cancel-in-progress: false
@@ -49,7 +54,7 @@ jobs:
           retention-days: 7
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && !inputs.build_only
     permissions:
       actions: read
     uses: pyrlyn/ci/.github/workflows/cloudflare-static.yml@5f98af1140ca6843b364d1b9660b3ec9c90c045f

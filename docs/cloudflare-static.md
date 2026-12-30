@@ -43,3 +43,10 @@ migration is applied. The production job rebuilds and rechecks with
 `PYRLYN_ENV=production`; missing or invalid public keys stop the job before
 upload. No Turnstile secret is used by the static build. See the
 [newsletter contract in README](../README.md#environments-and-newsletter-interest).
+
+Set the optional manual `build_only` input to true to build and check the
+selected mode without calling Cloudflare. The checked artifact
+`static-site-<commit SHA>` is available from that run for seven days. This mode
+never uses the deployment secret or changes live traffic; the caller must
+independently verify the exact artifact before deploying it. The default
+`build_only=false` preserves the existing manual deploy behavior.
