@@ -10,7 +10,7 @@ import StepRail from "@pyrlyn/brand/landing/astro/StepRail.astro";
 import { docCodeBlock } from "@pyrlyn/brand/landing/lib/code-block.ts";
 import DocsLayout from "../../../layouts/DocsLayout.astro";
 import { url } from "../../../lib/config";
-import { getTools, versionLabel, type Project } from "../../../lib/catalog";
+import { getTools, type Project } from "../../../lib/catalog";
 import { OVERVIEWS } from "../../../lib/data";
 import { docsHref, getProductDocs, productsWithDocs, type DocPage } from "../../../lib/docs";
 import { renderInline, renderMd } from "../../../lib/sections";
@@ -23,7 +23,6 @@ export async function getStaticPaths() {
 
 interface Props { tool: Project }
 const { tool } = Astro.props;
-const SHORT_SHA = 7;
 const pd = getProductDocs(tool.id);
 const o = OVERVIEWS[tool.id];
 const bySlug = new Map(pd.pages.map((p) => [p.slug, p]));
@@ -31,7 +30,6 @@ const nextPages = (o?.next ?? []).map((s) => bySlug.get(s)).filter((p) => p !== 
 const link = (p: DocPage) => ({ href: docsHref(tool.id, p.slug), label: p.navTitle, summary: p.summary });
 const first = pd.pages[0];
 const lead = o?.lead ?? tool.tagline;
-const shortSha = pd.source?.sha?.slice(0, SHORT_SHA);
 const description = docsIndexDescription(tool.title, tool.tagline, pd.pages.length, pd.groups.map((g) => g.label));
 const repo = pd.source?.repo ?? `pyrlyn/${tool.id}`;
 ---
@@ -42,7 +40,7 @@ const repo = pd.source?.repo ?? `pyrlyn/${tool.id}`;
 <h1 class="dhero__title" id="dhero-title">{o?.headline ?? tool.tagline}</h1>
 <p class="lead" set:html={renderInline(lead)} />
 <div class="hero__ctas">{first && <a href={docsHref(tool.id, first.slug)} class="btn btn--primary btn--lg">{`Start with ${first.navTitle} `}<span aria-hidden="true">→</span></a>}<a href={url(`/${tool.id}/`)} class="btn btn--glass btn--lg">{`About ${tool.title}`}</a></div>
-<p class="dhero__src">{`${pd.pages.length} pages from `}<a href={`https://github.com/${repo}/tree/${pd.source?.ref ?? "main"}/docs`} rel="noopener"><code>{`${repo}/docs`}</code></a>{shortSha && <Fragment>{" at "}<code>{shortSha}</code></Fragment>}{`, ${versionLabel(tool)}`}</p>
+<p class="dhero__src">{"Local getting-started guide. Full documentation: "}<a href={`https://github.com/${repo}/tree/main/docs`} rel="noopener"><code>{`${repo}/docs`}</code></a></p>
 </div>
 {o && <CommandStrip label="Commands to get going" rows={o.strip} />}
 </section>

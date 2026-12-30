@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./build/site",
-      "url": ["http://localhost/", "http://localhost/rtok/", "http://localhost/rtok/docs/"],
+      "url": ["http://localhost/", "http://localhost/rtok/", "http://localhost/ketch/docs/getting-started/"],
       "numberOfRuns": 3,
       "settings": { "preset": "desktop", "chromeFlags": "--no-sandbox --headless=new" }
     },

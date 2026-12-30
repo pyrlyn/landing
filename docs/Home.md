@@ -23,7 +23,7 @@ vault's notes.
 
 - [[Modules]]: each folder, its entry points and what it depends on.
 - [[docs/Architecture#What the docs renderer supports|What the docs renderer supports]]: the
-  Markdown features and front matter keys that work in synced product docs.
+  Markdown features and front matter keys supported by the local renderer.
 
 ## Guides
 
@@ -36,8 +36,7 @@ vault's notes.
 - [README.md](../README.md): the site in detail (commands, brand theme, environment, CI config,
   deploy, migration notes).
 - [content/projects/README.md](../content/projects/README.md) and
-  [content/docs/README.md](../content/docs/README.md): the content contract for synced project
-  pages and docs.
+  [content/docs/README.md](../content/docs/README.md): the content contract for local marketing pages and documentation links.
 - [plan/EA/task.md](../plan/EA/task.md): the open plan task.
 - [AGENTS.md](../AGENTS.md): working rules for this repository.
 

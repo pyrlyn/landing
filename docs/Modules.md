@@ -59,7 +59,7 @@ in [[docs/Architecture#The theme|The theme]].
 | `project-schema.ts` | zod schema of the project front matter |
 | `catalog.ts` | Reads the `projects` collection into `Project` objects; ordering, categories, accents |
 | `sections.ts` | Splits a project body into sections; parses features, usage examples and links |
-| `docs.ts` | Loads, filters and renders synced docs; builds groups, slugs, table of contents |
+| `docs.ts` | Loads local guides and builds groups, slugs and table of contents |
 | `doc-source.ts` | Strips front matter and extracts the title of a doc |
 | `html.ts` | Sanitisers for HTML and link targets that come from synced Markdown |
 | `names.ts` | Capitalises product names in prose, keeps them lowercase as commands |
@@ -78,7 +78,7 @@ in [[docs/Architecture#The theme|The theme]].
 - `src/scripts/`: browser TypeScript. `site.ts` is the entry; it starts the brand's scripts and then
   `visuals.ts`, `carousels.ts` and `audience.ts`. `intro.ts` and `plans.ts` are lazy chunks.
 - `src/styles/`: this site's own CSS, on top of the theme.
-- `content/`: published Markdown, mostly synced from product repositories. Do not edit it here.
+- `content/`: local product marketing Markdown; project documentation remains upstream.
 - `public/`: static files copied as they are (product images, brand assets, favicons).
 - `docs/screenshots/`: screenshots of earlier changes. `.dockerignore` excludes `docs/` from the
   image build.

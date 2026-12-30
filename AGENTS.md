@@ -6,14 +6,13 @@ If an AGENTS.md or CLAUDE.md exists higher in the tree, follow it too; on confli
 
 The static [Astro](https://astro.build) site for pyrlyn.dev, one project at the repository root. Its theme and shared
 parts (page shell, components, styles, browser scripts) come from `@pyrlyn/brand`, pinned to a commit in `package.json`:
-a part that another site could use is added there, not here. The Markdown under `content/` is site content that the
-build publishes, and most of it is a copy of a product repository's `docs/` folder: change it in the product repository,
-not here. The workflows in `.github/workflows/` are generated from the CUE package in `ci/cue/` and are never edited by hand.
+a part that another site could use is added there, not here. The Markdown under `content/projects/` is local
+marketing copy. Product documentation remains in each project repository; do not mirror it here. The workflows in `.github/workflows/` are generated from the CUE package in `ci/cue/` and are never edited by hand.
 
 | Path | Role |
 | --- | --- |
 | `src/` | The site: catalog, product pages, product docs |
-| `content/` | Published Markdown, mostly synced from the product repositories |
+| `content/` | Published marketing Markdown |
 | `public/` | Static files copied as they are |
 | `tests/`, `scripts/` | Unit tests and the check of the built output |
 | `docker/`, `Dockerfile` | nginx config and the images |

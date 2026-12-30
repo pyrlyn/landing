@@ -44,7 +44,7 @@ workflows: "lighthouse-nightly": {
 				_commonSteps.mise,
 				{
 					name: "Build site"
-					// Production build env, served from the root so the audited URLs are /, /rtok/, /rtok/docs/.
+					// Production build env, served from the root so the audited URLs are /, /rtok/, /ketch/docs/getting-started/.
 					env: {SITE_URL: "https://pyrlyn.dev", SITE_BASE: "/"}
 					run: "mise run build"
 				},
