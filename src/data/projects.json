@@ -166,7 +166,8 @@
     "id": "viewlith",
     "name": "viewlith",
     "category": "developer-tools",
-    "logo": null
+    "logo": null,
+    "url": "https://github.com/pyrlyn/viewlith"
   },
   {
     "id": "vistudio",
