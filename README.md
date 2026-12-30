@@ -250,6 +250,11 @@ storage and processing of the address for newsletter interest; submitting does n
 The endpoint returns HTTP 202 with `{"ok":true}` for receipt only. The client uses fixed
 error messages, omits credentials, rejects redirects, and resets Turnstile for a fresh retry.
 No personal addresses are logged by the loopback mock. Mock fixtures use synthetic data only.
+The newsletter lives directly below the home hero. After a valid email and explicit consent,
+Subscribe loads Turnstile and starts one managed verification with interaction-only appearance.
+No widget or vendor script loads before that click. A successful token submits automatically;
+editing the email or withdrawing consent cancels a pending verification. A failure or timeout
+requires a fresh click and token.
 
 ```sh
 pnpm run mock:subscribe

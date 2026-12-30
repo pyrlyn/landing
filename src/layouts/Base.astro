@@ -36,8 +36,6 @@ interface Props {
   bare?: boolean;
   /** Company landing v2 chrome (v2 header, 50-project mega-menu, mobile drawer, v2 footer). */
   companyV2?: boolean;
-  /** Load Cloudflare Turnstile explicit-render script in <head> (async defer). */
-  turnstile?: boolean;
   /** Extra page CSS (docs.css, page styles). */
   extraCss?: string;
 }
@@ -56,7 +54,6 @@ const {
   analytics = true,
   bare = false,
   companyV2 = false,
-  turnstile = false,
   extraCss = "",
 } = Astro.props;
 const base = themeFor(themeKey);
@@ -102,7 +99,6 @@ const footerLinks = [
 >
 <Fragment slot="head">
   {analytics && analyticsEnabled() && <script is:inline set:html={analyticsScript()} />}
-  {turnstile && CFG.newsletterEnabled && <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
 </Fragment>
 <Fragment slot="header">
 {!bare && (companyV2 ? (

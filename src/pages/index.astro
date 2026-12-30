@@ -45,7 +45,6 @@ function previewProjects(dir: DirectionInfo) {
   imageAlt={homeTitle}
   jsonLd={jsonLd}
   companyV2={true}
-  turnstile={true}
   extraCss={extraCss}
 >
 <div class="v2-page">
@@ -157,6 +156,28 @@ function previewProjects(dir: DirectionInfo) {
           ))}
         </ol>
       </aside>
+    </div>
+  </section>
+
+  <hr class="v2-divider" />
+
+  <!-- NEWSLETTER (#news) -->
+  <section id="news" class="v2-news-section" aria-labelledby="news-title">
+    <div class="v2-wrap">
+      <div class="v2-news-card">
+        <div>
+          <div class="v2-eyebrow">
+            <span class="v2-eyebrow__dot" aria-hidden="true"></span>
+            <span>newsletter</span>
+          </div>
+          <h2 class="v2-news-card__title" id="news-title">news from pyrlyn</h2>
+          <p class="v2-news-card__sub">
+            releases, new projects and occasional notes — no spam.
+          </p>
+        </div>
+
+        <NewsletterForm />
+      </div>
     </div>
   </section>
 
@@ -291,26 +312,6 @@ function previewProjects(dir: DirectionInfo) {
             <span>github.com/pyrlyn</span>
           </a>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- NEWSLETTER (#news) -->
-  <section id="news" class="v2-news-section" aria-labelledby="news-title">
-    <div class="v2-wrap">
-      <div class="v2-news-card">
-        <div>
-          <div class="v2-eyebrow">
-            <span class="v2-eyebrow__dot" aria-hidden="true"></span>
-            <span>newsletter</span>
-          </div>
-          <h2 class="v2-news-card__title" id="news-title">news from pyrlyn</h2>
-          <p class="v2-news-card__sub">
-            releases, new projects and occasional notes — no spam.
-          </p>
-        </div>
-
-        <NewsletterForm />
       </div>
     </div>
   </section>
