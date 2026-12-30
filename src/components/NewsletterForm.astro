@@ -1,5 +1,5 @@
 ---
-// Newsletter subscription form with Cloudflare Turnstile (explicit render, compact dark widget).
+// Newsletter subscription form with Cloudflare Turnstile (deferred interactive-only explicit render).
 // Matches Figma state sheet 57:1198: default, focus, invalid email, captcha pending, loading,
 // successful receipt, server/network error, disabled, mobile 390.
 import { CFG } from "../lib/config";
@@ -29,37 +29,38 @@ import { CFG } from "../lib/config";
           data-nl-email
           aria-invalid="false"
         />
+        <div id="newsletter-email-error" class="v2-nl-error" data-nl-email-error role="alert" hidden>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M8 4.8v3.8M8 11.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <span data-nl-email-error-text>error: enter a valid email address, such as you@example.com.</span>
+        </div>
+        <label class="v2-nl-consent">
+          <input type="checkbox" data-nl-consent required disabled={!CFG.newsletterEnabled} />
+          <span>i agree to pyrlyn storing and processing my email to manage my newsletter interest.</span>
+        </label>
         <button
           type="submit"
           class="v2-btn v2-btn--primary v2-nl-submit"
           data-nl-submit
           disabled
         >
+          <span class="v2-spinner" data-nl-spinner aria-hidden="true" hidden></span>
           <span data-nl-submit-label>subscribe</span>
           <span data-nl-submit-arrow aria-hidden="true">→</span>
         </button>
       </div>
-
-      <div id="newsletter-email-error" class="v2-nl-error" data-nl-email-error role="alert" hidden>
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" />
-          <path d="M8 4.8v3.8M8 11.2h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-        </svg>
-        <span data-nl-email-error-text>error: enter a valid email address, such as you@example.com.</span>
-      </div>
     </div>
 
-    <label class="v2-nl-consent">
-      <input type="checkbox" data-nl-consent required disabled={!CFG.newsletterEnabled} />
-      <span>i agree to pyrlyn storing and processing my email to manage my newsletter interest.</span>
-    </label>
     <input type="text" data-nl-website class="v2-nl-trap" tabindex="-1" aria-hidden="true" autocomplete="off" aria-label="Leave empty" disabled={!CFG.newsletterEnabled} />
-    <div class="v2-nl-turnstile-wrap">
-      <div class="v2-nl-turnstile-box" data-nl-turnstile></div>
-      <p class="v2-nl-hint" data-nl-captcha-hint aria-live="polite">
-        {CFG.newsletterEnabled ? "you can subscribe once the security check is complete and you agree to processing." : "newsletter requests are not available yet."}
+    <div class="v2-nl-turnstile-wrap" data-nl-verification hidden>
+      <p class="v2-nl-hint" data-nl-captcha-hint role="status" aria-live="polite">
+        complete the security check if prompted. your request submits automatically.
       </p>
+      <div class="v2-nl-turnstile-box" data-nl-turnstile></div>
     </div>
+    {!CFG.newsletterEnabled && <p class="v2-nl-hint">newsletter requests are not available yet.</p>}
 
     <div class="v2-nl-alert" data-nl-server-error role="alert" aria-live="assertive" hidden>
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex-shrink:0;margin-top:2px;">
@@ -74,7 +75,7 @@ import { CFG } from "../lib/config";
     </p>
   </form>
 
-  <div class="v2-nl-success" data-nl-success role="status" aria-live="polite" hidden>
+  <div class="v2-nl-success" data-nl-success tabindex="-1" role="status" aria-live="polite" hidden>
     <div class="v2-nl-success__icon" aria-hidden="true">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
         <rect x="2.5" y="4.5" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.6" />

@@ -96,6 +96,20 @@ for (const f of htmlFiles) {
   }
 }
 
+// Newsletter is immediately after the hero, with real consent before the submit control in
+// DOM order. The initial static HTML must never eagerly load the security widget.
+const home = read("index.html");
+const hero = home.indexOf('id="hero-title"');
+const news = home.indexOf('id="news"');
+const directions = home.indexOf('id="directions"');
+if (!(hero >= 0 && news > hero && directions > news)) fail("home: newsletter must follow the hero before directions");
+const newsletter = home.match(/<form[^>]*data-nl-form[^>]*>[\s\S]*?<\/form>/)?.[0] ?? "";
+if (!newsletter) fail("home: missing newsletter form");
+if (!/<input[^>]*data-nl-consent[^>]*\brequired\b/.test(newsletter)) fail("home: missing required newsletter consent");
+if (!(newsletter.indexOf("data-nl-email") < newsletter.indexOf("data-nl-consent") && newsletter.indexOf("data-nl-consent") < newsletter.indexOf("data-nl-submit"))) fail("home: newsletter keyboard order is incorrect");
+if (!/<div[^>]*data-nl-verification[^>]*\bhidden\b/.test(newsletter)) fail("home: initial verification area is not hidden");
+if (/<script[^>]*src="https:\/\/challenges\.cloudflare\.com\/turnstile/.test(home)) fail("home: eager Turnstile script");
+
 // 6. The sitemap lists only pages that exist, and every listed page is indexable.
 if (files.includes("sitemap-0.xml")) {
   for (const m of read("sitemap-0.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) {

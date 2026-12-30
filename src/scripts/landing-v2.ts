@@ -1,33 +1,11 @@
 export {};
 import { isValidEmail } from "../lib/email.ts";
-import { acceptedNewsletterReceipt, newsletterError, newsletterPayload } from "../lib/newsletter.ts";
+import { createNewsletterFlow, NewsletterVerificationError, type NewsletterPhase } from "../lib/newsletter.ts";
+import { createTurnstileLoader, requestTurnstileToken } from "../lib/turnstile.ts";
 // Client-side interactivity for Pyrlyn company landing v2:
 // 1. Accessible projects mega-menu + mobile drawer (aria-expanded, Esc, scrim click, focus return)
-// 2. Newsletter form with Cloudflare Turnstile explicit widget, client validation, double-submit guard,
+// 2. Newsletter form with deferred Cloudflare Turnstile, client validation, double-submit guard,
 //    neutral receipt, and server/network error handling.
-
-interface TurnstileApi {
-  render: (
-    container: HTMLElement,
-    options: {
-      sitekey: string;
-      action?: string;
-      theme?: "light" | "dark" | "auto";
-      size?: "normal" | "compact" | "flexible";
-      callback?: (token: string) => void;
-      "expired-callback"?: () => void;
-      "error-callback"?: (errorCode?: string) => void;
-    },
-  ) => string;
-  reset: (widgetId?: string) => void;
-}
-
-declare global {
-  interface Window {
-    turnstile?: TurnstileApi;
-  }
-}
-
 
 function initNavigation(): void {
   const trigger = document.querySelector<HTMLButtonElement>("[data-projects-trigger]");
@@ -141,10 +119,11 @@ function initNewsletter(): void {
   const submitBtn = shell.querySelector<HTMLButtonElement>("[data-nl-submit]");
   const submitLabel = shell.querySelector<HTMLElement>("[data-nl-submit-label]");
   const submitArrow = shell.querySelector<HTMLElement>("[data-nl-submit-arrow]");
+  const spinner = shell.querySelector<HTMLElement>("[data-nl-spinner]");
   const emailError = shell.querySelector<HTMLElement>("[data-nl-email-error]");
   const emailErrorText = shell.querySelector<HTMLElement>("[data-nl-email-error-text]");
   const captchaBox = shell.querySelector<HTMLElement>("[data-nl-turnstile]");
-  const captchaHint = shell.querySelector<HTMLElement>("[data-nl-captcha-hint]");
+  const verification = shell.querySelector<HTMLElement>("[data-nl-verification]");
   const serverError = shell.querySelector<HTMLElement>("[data-nl-server-error]");
   const serverErrorText = shell.querySelector<HTMLElement>("[data-nl-server-error-text]");
   const successBox = shell.querySelector<HTMLElement>("[data-nl-success]");
@@ -155,24 +134,7 @@ function initNewsletter(): void {
   if (!form || !emailInput || !submitBtn || !captchaBox || !consent || !website) return;
   if (shell.dataset.enabled !== "true" || !endpoint || !sitekey) return;
 
-  let turnstileToken = "";
-  let widgetId: string | undefined;
-  let isSubmitting = false;
-
-  function syncButtonState(): void {
-    if (!submitBtn || !submitLabel || !submitArrow) return;
-    if (isSubmitting) {
-      submitBtn.disabled = true;
-      submitBtn.setAttribute("aria-busy", "true");
-      submitLabel.innerHTML = '<span class="v2-spinner" aria-hidden="true"></span> sending…';
-      submitArrow.hidden = true;
-      return;
-    }
-    submitBtn.removeAttribute("aria-busy");
-    submitLabel.textContent = "subscribe";
-    submitArrow.hidden = false;
-    submitBtn.disabled = turnstileToken === "" || !consent?.checked;
-  }
+  const loadTurnstile = createTurnstileLoader(document, () => window.turnstile);
 
   function showEmailError(msg: string): void {
     if (!emailInput || !emailError || !emailErrorText) return;
@@ -196,143 +158,71 @@ function initNewsletter(): void {
   }
 
   function clearServerError(): void {
-    if (!serverError) return;
-    serverError.hidden = true;
+    if (serverError) serverError.hidden = true;
   }
 
-  function renderTurnstile(): void {
-    if (!window.turnstile || !captchaBox || widgetId !== undefined) return;
-    if (!sitekey || sitekey.startsWith("TODO")) {
-      if (captchaHint) {
-        captchaHint.textContent = "turnstile site key is not configured for this environment yet.";
-        captchaHint.hidden = false;
-      }
-      return;
+  function syncPhase(phase: NewsletterPhase): void {
+    if (!submitBtn || !submitLabel || !submitArrow || !emailInput || !consent || !form) return;
+    const busy = phase === "checking" || phase === "sending";
+    submitBtn.disabled = busy || phase === "received";
+    if (busy) submitBtn.setAttribute("aria-busy", "true");
+    else submitBtn.removeAttribute("aria-busy");
+    submitLabel.textContent = phase === "checking" ? "checking…" : phase === "sending" ? "sending…" : "subscribe";
+    submitArrow.hidden = busy;
+    if (spinner) spinner.hidden = !busy;
+    // Keep fields editable while checking; an edit cancels the pending attempt.
+    // Once the request has been sent, freeze them until the response arrives.
+    emailInput.disabled = phase === "sending";
+    consent.disabled = phase === "sending";
+    if (verification) verification.hidden = phase !== "checking";
+    if (phase === "received") {
+      form.hidden = true;
+      emailInput.value = "";
+      consent.checked = false;
+      if (successBox) { successBox.hidden = false; successBox.focus(); }
     }
-    widgetId = window.turnstile.render(captchaBox, {
-      sitekey,
-      action: "subscribe",
-      theme: "dark",
-      size: "compact",
-      callback: (token: string) => {
-        turnstileToken = token;
-        if (captchaHint) captchaHint.hidden = true;
-        clearServerError();
-        syncButtonState();
-      },
-      "expired-callback": () => {
-        turnstileToken = "";
-        if (captchaHint) {
-          captchaHint.textContent = "security check expired. please verify again.";
-          captchaHint.hidden = false;
-        }
-        syncButtonState();
-      },
-      "error-callback": () => {
-        turnstileToken = "";
-        if (captchaHint) {
-          captchaHint.textContent = "security check could not be completed. please retry.";
-          captchaHint.hidden = false;
-        }
-        syncButtonState();
-      },
-    });
   }
 
-  // Wait for Cloudflare Turnstile api.js (loaded with async defer).
-  if (window.turnstile) {
-    renderTurnstile();
-  } else {
-    let attempts = 0;
-    const timer = window.setInterval(() => {
-      attempts += 1;
-      if (window.turnstile) {
-        window.clearInterval(timer);
-        renderTurnstile();
-      } else if (attempts >= 100) {
-        window.clearInterval(timer);
-        if (captchaHint) {
-          captchaHint.textContent = "security check failed to load. please refresh or check your connection.";
-          captchaHint.hidden = false;
-        }
+  const flow = createNewsletterFlow({
+    readDraft: () => ({ email: emailInput.value.trim(), consent: consent.checked, website: website.value }),
+    async verify(signal) {
+      const api = await loadTurnstile();
+      if (signal.aborted) throw new NewsletterVerificationError("security check cancelled.");
+      return requestTurnstileToken(api, captchaBox, sitekey, signal);
+    },
+    post: (payload) => fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      credentials: "omit",
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    }),
+    onPhase: syncPhase,
+    onIssue(kind, message) {
+      if (kind === "email") { showEmailError(message); emailInput.focus(); }
+      else {
+        showServerError(message);
+        if (kind === "consent") consent.focus();
       }
-    }, 100);
-  }
+    },
+  });
 
   emailInput.addEventListener("input", () => {
-    if (emailInput.getAttribute("aria-invalid") === "true" && isValidEmail(emailInput.value.trim())) {
-      clearEmailError();
-    }
+    flow.invalidate();
+    if (emailInput.getAttribute("aria-invalid") === "true" && isValidEmail(emailInput.value.trim())) clearEmailError();
     clearServerError();
   });
 
-  consent.addEventListener("change", syncButtonState);
-  form.addEventListener("submit", async (e) => {
+  consent.addEventListener("change", () => { flow.invalidate(); clearServerError(); });
+  website.addEventListener("input", () => flow.invalidate());
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
-
-    clearServerError();
-    const email = emailInput.value.trim();
-
-    if (!isValidEmail(email)) {
-      showEmailError("error: enter a valid email address, such as you@example.com.");
-      emailInput.focus();
-      return;
-    }
+    // Ignore a duplicate click without clearing any pending verification UI.
+    if (submitBtn.disabled) return;
     clearEmailError();
-
-    if (!turnstileToken) {
-      if (captchaHint) {
-        captchaHint.textContent = "you can subscribe once the security check is complete.";
-        captchaHint.hidden = false;
-      }
-      syncButtonState();
-      return;
-    }
-
-    const payload = newsletterPayload(email, turnstileToken, consent.checked, website.value);
-    if (!payload) {
-      showServerError("please enter a valid email, agree to processing and complete the security check.");
-      return;
-    }
-    isSubmitting = true;
-    syncButtonState();
-
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-        credentials: "omit",
-        redirect: "error",
-        signal: AbortSignal.timeout(10000),
-      });
-
-      if (await acceptedNewsletterReceipt(response)) {
-        form.hidden = true;
-        if (successBox) successBox.hidden = false;
-        turnstileToken = "";
-        emailInput.value = "";
-        consent.checked = false;
-        return;
-      }
-
-      const message = newsletterError(response.status);
-      showServerError(message);
-      turnstileToken = "";
-      if (widgetId !== undefined) window.turnstile?.reset(widgetId);
-      if (captchaHint) {
-        captchaHint.textContent = "please complete the security check to try again.";
-        captchaHint.hidden = false;
-      }
-    } catch {
-      showServerError("network error: could not reach the subscription service. please try again.");
-      turnstileToken = "";
-      if (widgetId !== undefined) window.turnstile?.reset(widgetId);
-    } finally {
-      isSubmitting = false;
-      syncButtonState();
-    }
+    clearServerError();
+    void flow.submit();
   });
 
   resetBtn?.addEventListener("click", () => {
@@ -343,17 +233,11 @@ function initNewsletter(): void {
     website.value = "";
     clearEmailError();
     clearServerError();
-    turnstileToken = "";
-    if (widgetId !== undefined) window.turnstile?.reset(widgetId);
-    if (captchaHint) {
-      captchaHint.textContent = "you can subscribe once the security check is complete.";
-      captchaHint.hidden = false;
-    }
-    syncButtonState();
+    flow.reset();
     emailInput.focus();
   });
 
-  syncButtonState();
+  syncPhase("idle");
 }
 
 initNavigation();
