@@ -1,15 +1,15 @@
 ---
 title: rtok
-tagline: Token-reduction CLI for AI coding agents — hooks, an MCP server and an API proxy in one Rust binary.
+tagline: Token-reduction CLI for AI coding agents — hooks, an MCP server and an API proxy in one Kotlin/Native binary.
 repo: https://github.com/pyrlyn/rtok
-homepage: https://github.com/pyrlyn/rtok
+homepage: https://rtok.dev/
 install: "brew install pyrlyn/tap/rtok"
 install_alternatives:
-  - 'ketch install pyrlyn/rtok'
-  - 'brew install pyrlyn/tap/rtok'
-  - 'npm i -g rtok-cli'
-  - 'uv tool install rtok-cli'
-version: "0.16.0"
+  - "mise use 'github:pyrlyn/rtok[asset_pattern=rtok-v0.21.0-macosArm64.tar.gz]@0.21.0'"
+  - "mise use 'github:pyrlyn/rtok[asset_pattern=rtok-v0.21.0-linuxX64.tar.gz]@0.21.0'"
+version: "0.21.0"
+status: "Stable release · 0.21.0"
+language: Kotlin
 accent: "#5CE1FF"
 accent2: "#FF6B4A"
 accentLight: "#0B7FA0"
@@ -17,20 +17,17 @@ featured: true
 order: 1
 ---
 
-<!-- Website copy for the pyrlyn project site. The sync-docs workflow copies this file to
-pyrlyn/landing (main) as content/projects/rtok.md on every change to main and on every v*
-tag; front matter follows CONTENT_CONTRACT.md in that repository.
-Sources (checked 2026-10-14): README.md and the clap CLI in src/cli.rs; version from the latest
-GitHub release (v0.16.0); accent from site/assets/css/custom.css (--rtok-accent). -->
+<!-- Local landing marketing copy. Sources checked 2026-12-31: RTOK v0.21.0 README.md,
+docs/Status.md, docs/Overview.md, docs/Usage.md, docs/install-windows.md, GitHub release assets,
+and the Homebrew tap's Formula/rtok.rb. On rtok.dev, the project maintains its own documentation. -->
 
 ## Overview
 
-`rtok` reduces the context that AI coding agents must carry. It is one Rust binary with three
-surfaces: Claude Code hooks, an MCP server, and an API proxy. Each reduction is measured, and
-shortened payloads stay retrievable by id.
+`rtok` reduces the context AI coding agents must carry. It is built with Kotlin Multiplatform
+and Kotlin/Native, with host hooks, an MCP server and a local API proxy. A local TUI and web UI
+provide access to usage and other stored data.
 
-Ten methods, one process, one ledger. A saving that is not a row in that ledger does not exist —
-including rtok's own.
+The latest stable release is [0.21.0](https://github.com/pyrlyn/rtok/releases/tag/v0.21.0).
 
 ## Features
 
@@ -55,29 +52,42 @@ including rtok's own.
 
 ## Install
 
+Homebrew (Apple Silicon macOS and Linux x86-64):
 
-With [ketch](https://github.com/pyrlyn/ketch), straight from the GitHub Release archives:
-
-```bash
-ketch install pyrlyn/rtok
-```
-
-Homebrew, npm or PyPI (the packages carry the same native binary):
-
-```bash
+```sh
 brew install pyrlyn/tap/rtok
-npm i -g rtok-cli
-uv tool install rtok-cli
-```
-
-From source:
-
-```bash
-git clone https://github.com/pyrlyn/rtok && cd rtok
-mise install
-mise exec -- cargo install --path .
 rtok --version
 ```
+
+mise (pin the matching native archive to 0.21.0):
+
+```sh
+# macOS / Apple Silicon
+mise use 'github:pyrlyn/rtok[asset_pattern=rtok-v0.21.0-macosArm64.tar.gz]@0.21.0'
+# Linux / x86-64
+mise use 'github:pyrlyn/rtok[asset_pattern=rtok-v0.21.0-linuxX64.tar.gz]@0.21.0'
+mise exec -- rtok --version
+```
+
+Windows x86-64 (PowerShell 5.1+; no administrator required). Only run this if you trust RTOK's
+official installer, which selects and verifies the matching release archive:
+
+```powershell
+irm https://rtok.dev/install.ps1 | iex
+rtok --version
+```
+
+See the [official Windows installation guide](https://github.com/pyrlyn/rtok/blob/v0.21.0/docs/install-windows.md)
+for CMD, manual verification and uninstall instructions, or download
+`rtok-v0.21.0-mingwX64.tar.gz` from
+[GitHub Releases](https://github.com/pyrlyn/rtok/releases/tag/v0.21.0).
+
+The same release provides macOS/Linux archives, a Linux x86-64 Debian package, an RPM and
+`SHA256SUMS` for manual verification.
+
+For current installer commands, uninstall instructions and development setup, see
+[rtok.dev](https://rtok.dev/) and the
+[project README](https://github.com/pyrlyn/rtok/blob/v0.21.0/README.md).
 
 ## Usage examples
 
@@ -122,6 +132,8 @@ rtok config show --sources
 
 ## Links
 
+- Website and documentation: <https://rtok.dev/>
 - Repository: <https://github.com/pyrlyn/rtok>
+- Releases: <https://github.com/pyrlyn/rtok/releases>
 - License: your choice of GNU GPLv3, a royalty-free license for proprietary desktop, mobile and web
   apps (with attribution), or a commercial license
