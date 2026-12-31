@@ -99,6 +99,14 @@ for (const f of htmlFiles) {
 // Newsletter is immediately after the hero, with real consent before the submit control in
 // DOM order. The initial static HTML must never eagerly load the security widget.
 const home = read("index.html");
+const desktopMenu = home.indexOf('id="projects-megamenu"');
+const mobileMenu = home.indexOf('id="mobile-menu-drawer"');
+const heroSection = home.indexOf('id="hero-title"');
+const viewlithLink = /<a[^>]*href="https:\/\/github\.com\/pyrlyn\/viewlith"[^>]*>\s*<span>viewlith<\/span>\s*<\/a>/;
+if (!(desktopMenu >= 0 && mobileMenu > desktopMenu && heroSection > mobileMenu)
+    || !viewlithLink.test(home.slice(desktopMenu, mobileMenu))
+    || !viewlithLink.test(home.slice(mobileMenu, heroSection))) fail("home: both project menus must link Viewlith to its public GitHub repository");
+if (home.includes("https://viewlith.pyrlyn.dev")) fail("home: link to unprovisioned Viewlith website");
 const hero = home.indexOf('id="hero-title"');
 const news = home.indexOf('id="news"');
 const directions = home.indexOf('id="directions"');
