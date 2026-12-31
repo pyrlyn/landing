@@ -18,6 +18,7 @@ vault's notes.
 - [[docs/Architecture|Architecture]]: how the site is built, what comes from the
   brand, and how documentation from product
   repositories reaches pyrlyn.dev.
+- [[remaining-work|Remaining work]]: what is left to do, by priority.
 
 ## Reference
 
