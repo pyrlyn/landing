@@ -115,7 +115,7 @@ export const graph = (nodes: JsonLd[]) =>
 
 /** Copywriter-approved product <title> and meta description, keyed by project id. */
 export const PRODUCT_SEO: Record<string, { title: string; description: string }> = {
-  rtok: { title: "Rtok: token-reduction CLI for AI coding agents | Pyrlyn", description: "Rtok cuts tokens for AI coding agents with hooks, an MCP server and an API proxy, all in one Rust binary. Install guides, commands and examples." },
+  rtok: { title: "Rtok: token-reduction CLI for AI coding agents | Pyrlyn", description: "Rtok cuts tokens for AI coding agents with hooks, an MCP server and an API proxy, all in one Kotlin/Native binary. Install guides, commands and examples." },
   ketch: { title: "Ketch: install CLI tools from GitHub releases | Pyrlyn", description: "Ketch is a single-binary package manager for macOS, Linux and Windows: it downloads GitHub release assets, verifies checksums and puts them on your PATH." },
   cox: { title: "cox: modular terminal coding agent in Rust | Pyrlyn", description: "cox is a terminal coding agent in Rust with a safe, event-driven core: interactive TUI, headless runs, editor integration via ACP and MCP tools." },
   runa: { title: "Runa: local-first AI CLI for GGUF models | Pyrlyn", description: "Runa checks whether a GGUF model fits your hardware before you download it, runs it locally via ggml / llama.cpp, or calls OpenAI and Anthropic." },
