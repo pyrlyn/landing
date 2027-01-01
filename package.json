@@ -15,7 +15,10 @@
     "typecheck": "astro sync && tsc --noEmit --runExternalCode",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "check": "node --experimental-strip-types scripts/check-site.ts",
-    "mock:subscribe": "node scripts/mock-subscribe.mjs"
+    "mock:subscribe": "node scripts/mock-subscribe.mjs",
+    "test:e2e": "playwright test --grep-invert @visual --update-snapshots=none",
+    "test:visual": "playwright test --grep @visual --update-snapshots=none",
+    "test:browser-fixture": "node scripts/prepare-browser-fixture.mjs"
   },
   "dependencies": {
     "@pyrlyn/brand": "github:pyrlyn/brand#efda9f2bfddff51111958811bdf921ba62a1da73",
@@ -24,6 +27,8 @@
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "0.2.1",
+    "@playwright/test": "1.66.1",
+    "@pyrlyn/landing-kit": "github:pyrlyn/landing-kit#92cca391cb8a4245d6b8b5965f68759a28b4a005",
     "@types/node": "^26.6.11",
     "typescript": "^7.0.0"
   }

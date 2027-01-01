@@ -48,19 +48,25 @@ workflows: test: {
 			]
 		}
 		test: {
-			name:              "test"
-			needs:             ["config", "typecheck"]
-			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": _timeouts.test
+			name:      "test"
+			needs:     ["config", "typecheck"]
+			"runs-on": "ubuntu-24.04"
+			container: image: _browserImage
+			defaults: run: shell: "bash"
+			"timeout-minutes": 25
 			steps: [
 				_commonSteps.checkout,
 				_commonSteps.mise,
 				{name: "Type-check, unit tests, build, output checks", run: "mise run ci"},
+				_browserFixture,
+				_browserDisabled,
 				{
 					name: "Build and check with a stub API_URL (plans widget)"
 					env: API_URL: "https://api.e2e.test"
 					run: "pnpm run build && pnpm run check"
 				},
+				_buildProductionBrowser,
+				_browserEnabled,
 			]
 		}
 		docker: {

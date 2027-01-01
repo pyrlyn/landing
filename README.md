@@ -39,7 +39,7 @@ mise run preview    # build, then serve build/site on http://localhost:4321
 mise run typecheck  # astro sync, then tsc (TypeScript in .astro and .ts files)
 mise run test       # unit tests (node --test, tests/*.test.ts)
 mise run check      # build, then check the output: metadata, internal links, sitemap, raw Markdown, shipped JS
-mise run ci         # everything CI runs, in order
+mise run ci         # type-check, unit tests, static build and output checks
 ```
 
 The same scripts exist in `package.json` (`pnpm dev`, `pnpm build`, `pnpm preview`, `pnpm typecheck`, `pnpm test`,
@@ -75,14 +75,25 @@ browser calls it directly with `fetch` (`src/scripts/plans.ts`); no generated cl
 
 ## Checks and CI
 
+- `tests/e2e/` and `tests/visual/`: browser behavior and full-page visual comparison of the exact prebuilt
+  static artifact, through the pinned [landing-kit](https://github.com/pyrlyn/landing-kit). Both newsletter modes
+  run in the same immutable official Playwright Linux/amd64 renderer; external requests are blocked except
+  deterministic local mocks and the digest-verified existing Satoshi font. Ordinary CI never updates screenshots.
+  Run `pnpm run test:browser-fixture` once and, after building, `PYRLYN_E2E_NEWSLETTER=disabled pnpm run test:e2e`
+  and `PYRLYN_E2E_NEWSLETTER=disabled pnpm run test:visual` in that pinned renderer, or use `enabled` for a
+  production newsletter build. Review and deliberately commit golden changes separately from code.
+  Pyrlyn’s current company landing has a fixed dark palette, so the light and dark system-preference
+  projects intentionally render byte-identical images for the same viewport and newsletter state. Both
+  preferences are still exercised independently. The initial reviewed goldens were generated and compared
+  in the [immutable renderer pilot run](https://github.com/pyrlyn/landing/actions/runs/53132357039).
 - `tests/*.test.ts`: unit tests for the config, the HTML guards, doc links, SEO helpers and the plans formatting. The
   theme's own code (CSS minifier, search highlighter, base path) is tested in pyrlyn/brand.
 - `scripts/check-site.ts` runs on the built output (no browser): title, description, canonical, Open Graph, `lang` and
   one `h1` on every page; every internal link, asset and sitemap URL resolves; error pages exist and `50x.html` equals
   `500.html`; docs prose has no raw Markdown; third-party scripts are non-blocking and the font URL is pinned; no
   Markdown parser in `/_assets/`; the plans chunk exists only with `API_URL`.
-- `.github/workflows/test.yml` runs `mise run ci`, then builds and checks once more with a stub `API_URL` and
-  build-checks both Docker images. It runs on pushes to `main` and once for a pull request, when it is opened or marked
+- `.github/workflows/test.yml` runs `mise run ci` and the browser gate, then builds and checks with a stub `API_URL`,
+  builds the enabled production newsletter configuration and runs its browser gate, and build-checks both Docker images. It runs on pushes to `main` and once for a pull request, when it is opened or marked
   ready for review; comment `/ci` or `run ci` on the pull request to run it for the last commit.
 
 ## CI config
@@ -134,7 +145,12 @@ Search Console is verified via a DNS TXT record, so the site needs no meta tag.
 
 ## Deploy
 
-Merging to `main` deploys nothing from this repository: CI builds the images but does not push them.
+Merging to `main` deploys nothing from this repository: CI builds the images but does not push them. The manual Cloudflare static workflow
+checks and builds exactly one selected configuration, seals its static file set with a SHA-256 proof, runs compare-only
+browser tests, verifies the proof again, and uploads distinct immutable artifacts for the checked site and its proof.
+The pinned reusable deploy workflow validates the artifact IDs, source commit/run/attempt and ZIP digests and verifies
+the exact extracted bytes with the reviewed landing-kit immediately before provider deployment. A build-only run
+uploads the checked pair without a Cloudflare call; no visual baselines are generated or updated by deployment.
 
 `Dockerfile` (build context = the repository root) builds the site with Node and pnpm and serves `build/site` with
 `nginx:1.30-alpine` on port 80 (`docker/paas-nginx.conf`). That is the image [pyrlyn/infra](https://github.com/pyrlyn/infra)
@@ -164,8 +180,8 @@ Limitations:
 - The site is static: there is no server-side rendering, and `API_URL`, `SITE_URL` and the other variables are fixed at
   build time. Changing one means a rebuild.
 - The plans widget needs the backend to allow the site's origin (CORS) for `GET` and `POST`.
-- Browser behaviour (menus, carousels, the plans widget against a stub API) was covered by the removed Playwright
-  suite; CI now checks the static output only. See "Migration notes".
+- Browser behavior tests and screenshot comparisons are scoped to the published static artifact. They never
+  submit a real subscription or contact Turnstile. See "Checks and CI".
 
 ## Mailune
 
