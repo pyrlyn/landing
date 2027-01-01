@@ -31,6 +31,9 @@ jobs:
       run:
         shell: bash
     timeout-minutes: 25
+    outputs:
+      static_artifact_id: ${{ steps.static.outputs.artifact-id }}
+      proof_artifact_id: ${{ steps.proof.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -38,11 +41,10 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: "2026.12.14"
-      - name: Check and build static site
+      - name: Check and build preview static site
+        if: inputs.mode == 'preview'
         run: mise run ci
-      - name: Prepare digest-pinned existing font fixture
-        run: mise exec -- pnpm run test:browser-fixture
-      - name: Build and check production newsletter configuration
+      - name: Check and build production static site
         if: inputs.mode == 'production'
         env:
           PYRLYN_ENV: production
@@ -50,8 +52,11 @@ jobs:
         run: |-
           set -euo pipefail
           [[ -n "$TURNSTILE_SITE_KEY" ]] || { echo "Missing approved public PYRLYN_TURNSTILE_SITE_KEY" >&2; exit 1; }
-          mise exec -- pnpm run build
-          mise exec -- pnpm run check
+          mise run ci
+      - name: Prepare digest-pinned existing font fixture
+        run: mise exec -- pnpm run test:browser-fixture
+      - name: Seal the exact final static artifact before browser tests
+        run: mise exec -- pnpm exec landing-kit manifest --dir build/site --out build/landing-proof.json --commit "$GITHUB_SHA"
       - if: inputs.mode == 'preview'
         name: Functional and visual browser checks (newsletter disabled)
         env:
@@ -62,11 +67,23 @@ jobs:
         env:
           PYRLYN_E2E_NEWSLETTER: enabled
         run: mise exec -- pnpm run test:e2e && mise exec -- pnpm run test:visual
-      - name: Upload checked static artifact
+      - name: Verify the browser-tested artifact has not changed
+        run: mise exec -- pnpm exec landing-kit verify --dir build/site --manifest build/landing-proof.json --commit "$GITHUB_SHA"
+      - name: Upload exact browser-tested static artifact
+        id: static
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: static-site-${{ github.sha }}
+          name: static-site-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: build/site
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+      - name: Upload the exact static artifact proof
+        id: proof
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: landing-proof-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/landing-proof.json
           if-no-files-found: error
           retention-days: 7
   deploy:
@@ -74,11 +91,14 @@ jobs:
     if: github.ref == 'refs/heads/main' && !inputs.build_only
     permissions:
       actions: read
-    uses: pyrlyn/ci/.github/workflows/cloudflare-static.yml@5f98af1140ca6843b364d1b9660b3ec9c90c045f
+    uses: pyrlyn/ci/.github/workflows/cloudflare-static.yml@19e5b225898a3dc57e4c42eacafe5e31606c8ed7
     with:
       worker_name: ${{ vars.CLOUDFLARE_WORKER_NAME }}
       account_id: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       mode: ${{ inputs.mode }}
+      require_landing_proof: true
+      static_artifact_id: ${{ needs.build.outputs.static_artifact_id }}
+      proof_artifact_id: ${{ needs.build.outputs.proof_artifact_id }}
     secrets:
       cloudflare_api_token: ${{ secrets.CLOUDFLARE_STATIC_API_TOKEN }}
 permissions:

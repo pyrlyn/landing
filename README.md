@@ -145,7 +145,12 @@ Search Console is verified via a DNS TXT record, so the site needs no meta tag.
 
 ## Deploy
 
-Merging to `main` deploys nothing from this repository: CI builds the images but does not push them.
+Merging to `main` deploys nothing from this repository: CI builds the images but does not push them. The manual Cloudflare static workflow
+checks and builds exactly one selected configuration, seals its static file set with a SHA-256 proof, runs compare-only
+browser tests, verifies the proof again, and uploads distinct immutable artifacts for the checked site and its proof.
+The pinned reusable deploy workflow validates the artifact IDs, source commit/run/attempt and ZIP digests and verifies
+the exact extracted bytes with the reviewed landing-kit immediately before provider deployment. A build-only run
+uploads the checked pair without a Cloudflare call; no visual baselines are generated or updated by deployment.
 
 `Dockerfile` (build context = the repository root) builds the site with Node and pnpm and serves `build/site` with
 `nginx:1.30-alpine` on port 80 (`docker/paas-nginx.conf`). That is the image [pyrlyn/infra](https://github.com/pyrlyn/infra)
