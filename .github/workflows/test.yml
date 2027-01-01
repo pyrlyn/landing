@@ -59,8 +59,13 @@ jobs:
     needs:
       - config
       - typecheck
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,10 +75,29 @@ jobs:
           version: "2026.12.14"
       - name: Type-check, unit tests, build, output checks
         run: mise run ci
+      - name: Prepare digest-pinned existing font fixture
+        run: mise exec -- pnpm run test:browser-fixture
+      - name: Functional and visual browser checks (newsletter disabled)
+        env:
+          PYRLYN_E2E_NEWSLETTER: disabled
+        run: mise exec -- pnpm run test:e2e && mise exec -- pnpm run test:visual
       - name: Build and check with a stub API_URL (plans widget)
         env:
           API_URL: https://api.e2e.test
         run: pnpm run build && pnpm run check
+      - name: Build and check production newsletter configuration
+        env:
+          PYRLYN_ENV: production
+          TURNSTILE_SITE_KEY: ${{ vars.PYRLYN_TURNSTILE_SITE_KEY }}
+        run: |-
+          set -euo pipefail
+          [[ -n "$TURNSTILE_SITE_KEY" ]] || { echo "Missing approved public PYRLYN_TURNSTILE_SITE_KEY" >&2; exit 1; }
+          mise exec -- pnpm run build
+          mise exec -- pnpm run check
+      - name: Functional and visual browser checks (newsletter enabled)
+        env:
+          PYRLYN_E2E_NEWSLETTER: enabled
+        run: mise exec -- pnpm run test:e2e && mise exec -- pnpm run test:visual
   docker:
     needs: test
     permissions:

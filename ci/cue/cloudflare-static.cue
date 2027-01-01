@@ -25,13 +25,16 @@ workflows: "cloudflare-static": {
 	}
 	jobs: {
 		build: {
-			if:                "github.ref == 'refs/heads/main'"
-			"runs-on":         "ubuntu-latest"
-			"timeout-minutes": 15
+			if:        "github.ref == 'refs/heads/main'"
+			"runs-on": "ubuntu-24.04"
+			container: image: _browserImage
+			defaults: run: shell: "bash"
+			"timeout-minutes": 25
 			steps: [
 				_commonSteps.checkout,
 				_commonSteps.mise,
 				{name: "Check and build static site", run: "mise run ci"},
+				_browserFixture,
 				{
 					name: "Build and check production newsletter configuration"
 					if:   "inputs.mode == 'production'"
@@ -46,6 +49,8 @@ workflows: "cloudflare-static": {
 						mise exec -- pnpm run check
 						"""
 				},
+				_browserDisabled & {if: "inputs.mode == 'preview'"},
+				_browserEnabled & {if: "inputs.mode == 'production'"},
 				{
 					name: "Upload checked static artifact"
 					uses: "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"

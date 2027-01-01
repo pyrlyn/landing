@@ -24,8 +24,13 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright@sha256:6e4815b5ff11cda4a541946976a4d75be8ad3aa034198628327e1e251067d79e
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,6 +40,8 @@ jobs:
           version: "2026.12.14"
       - name: Check and build static site
         run: mise run ci
+      - name: Prepare digest-pinned existing font fixture
+        run: mise exec -- pnpm run test:browser-fixture
       - name: Build and check production newsletter configuration
         if: inputs.mode == 'production'
         env:
@@ -45,6 +52,16 @@ jobs:
           [[ -n "$TURNSTILE_SITE_KEY" ]] || { echo "Missing approved public PYRLYN_TURNSTILE_SITE_KEY" >&2; exit 1; }
           mise exec -- pnpm run build
           mise exec -- pnpm run check
+      - if: inputs.mode == 'preview'
+        name: Functional and visual browser checks (newsletter disabled)
+        env:
+          PYRLYN_E2E_NEWSLETTER: disabled
+        run: mise exec -- pnpm run test:e2e && mise exec -- pnpm run test:visual
+      - if: inputs.mode == 'production'
+        name: Functional and visual browser checks (newsletter enabled)
+        env:
+          PYRLYN_E2E_NEWSLETTER: enabled
+        run: mise exec -- pnpm run test:e2e && mise exec -- pnpm run test:visual
       - name: Upload checked static artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
