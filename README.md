@@ -82,6 +82,10 @@ browser calls it directly with `fetch` (`src/scripts/plans.ts`); no generated cl
   Run `pnpm run test:browser-fixture` once and, after building, `PYRLYN_E2E_NEWSLETTER=disabled pnpm run test:e2e`
   and `PYRLYN_E2E_NEWSLETTER=disabled pnpm run test:visual` in that pinned renderer, or use `enabled` for a
   production newsletter build. Review and deliberately commit golden changes separately from code.
+  Pyrlyn’s current company landing has a fixed dark palette, so the light and dark system-preference
+  projects intentionally render byte-identical images for the same viewport and newsletter state. Both
+  preferences are still exercised independently. The initial reviewed goldens were generated and compared
+  in the [immutable renderer pilot run](https://github.com/pyrlyn/landing/actions/runs/53132357039).
 - `tests/*.test.ts`: unit tests for the config, the HTML guards, doc links, SEO helpers and the plans formatting. The
   theme's own code (CSS minifier, search highlighter, base path) is tested in pyrlyn/brand.
 - `scripts/check-site.ts` runs on the built output (no browser): title, description, canonical, Open Graph, `lang` and
